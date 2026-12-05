@@ -22,6 +22,7 @@ class MainActivity : AppCompatActivity() {
     private var musicEffectManager: AudioEffectManager? = null
     private var toneTrack: AudioTrack? = null
     private var toneThread: Thread? = null
+    private var toneFreq = 880f  // more audible frequency
     private var isToneActive = false
     private var tonePhase = 0f
     private var audioRecord: AudioRecord? = null
@@ -474,11 +475,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun startTestTone() {
         isToneActive = true
-        val bufferSize = AudioTrack.getMinBufferSize(SAMPLE_RATE, CHANNEL_OUT, AUDIO_FORMAT)
-        toneTrack = AudioTrack(
-            AudioManager.STREAM_MUSIC, SAMPLE_RATE, CHANNEL_OUT, AUDIO_FORMAT,
-            maxOf(bufferSize, 480 * 2), AudioTrack.MODE_STREAM
-        )
+        val channelMask = android.media.AudioFormat.CHANNEL_OUT_STEREO
+        val bufferSize = AudioTrack.getMinBufferSize(SAMPLE_RATE, channelMask, AUDIO_FORMAT)
+        val attrs = android.media.AudioAttributes.Builder()
+            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+            .build()
+        toneTrack = AudioTrack.Builder()
+            .setAudioAttributes(attrs)
+            .setAudioFormat(android.media.AudioFormat.Builder()
+                .setEncoding(AUDIO_FORMAT)
+                .setSampleRate(SAMPLE_RATE)
+                .setChannelMask(channelMask)
+                .build())
+            .setBufferSizeInBytes(maxOf(bufferSize, 480 * 4))
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .build()
         // Attach effects to tone track
         toneTrack?.let { track ->
             musicEffectManager?.release()
@@ -487,12 +499,14 @@ class MainActivity : AppCompatActivity() {
         }
         toneTrack?.play()
         toneThread = Thread {
-            val buf = ShortArray(480)
+            val buf = ShortArray(480 * 2) // stereo
             try {
                 while (isToneActive) {
-                    // Generate 440Hz sine wave - pure, no DSP processing
-                    for (i in buf.indices) {
-                        buf[i] = (20000f * kotlin.math.sin(2f * kotlin.math.PI.toFloat() * 440f * tonePhase / SAMPLE_RATE)).toInt().toShort()
+                    // Generate 1000Hz sine wave (peak hearing sensitivity)
+                    for (i in buf.indices step 2) {
+                        val sample = (18000f * kotlin.math.sin(2f * kotlin.math.PI.toFloat() * toneFreq * tonePhase / SAMPLE_RATE)).toInt().toShort()
+                        buf[i] = sample     // left
+                        buf[i + 1] = sample // right
                         tonePhase++
                     }
                     toneTrack?.write(buf, 0, buf.size)
