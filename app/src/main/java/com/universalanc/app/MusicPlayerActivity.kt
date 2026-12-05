@@ -191,7 +191,7 @@ class MusicPlayerActivity : AppCompatActivity() {
                     success = true
                 }
             }
-            if (!success) throw IOException("All playback methods failed")
+            if (!success) throw java.io.IOException("All playback methods failed")
             mp.prepare()
             mp.start()
             mp.setOnCompletionListener {
