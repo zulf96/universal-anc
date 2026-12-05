@@ -1,0 +1,283 @@
+package com.universalanc.app
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioRecord
+import android.media.AudioTrack
+import android.media.MediaRecorder
+import android.os.Bundle
+import android.widget.*
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import kotlin.math.*
+
+class MainActivity : AppCompatActivity() {
+
+    private var isAncActive = false
+    private var audioRecord: AudioRecord? = null
+    private var audioTrack: AudioTrack? = null
+    private var processingThread: Thread? = null
+    private var effectManager: AudioEffectManager? = null
+    private val presetManager by lazy { PresetManager(this) }
+
+    // DSP parameters
+    private var noiseReductionLevel = 0.5f
+    private var musicCleanupLevel = 0.3f
+    private var bassBoostLevel = 0f
+    private var trebleBoostLevel = 0f
+    private var voiceClarityLevel = 0.5f
+    private var currentPreset = AudioEffectManager.Preset.FLAT
+
+    companion object {
+        const val SAMPLE_RATE = 44100
+        const val CHANNEL_IN = AudioFormat.CHANNEL_IN_MONO
+        const val CHANNEL_OUT = AudioFormat.CHANNEL_OUT_MONO
+        const val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
+        const val BUFFER_SIZE = 1024
+        const val REQUEST_RECORD_AUDIO = 100
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        requestAudioPermission()
+        setupUI()
+        restoreSettings()
+    }
+
+    private fun requestAudioPermission() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_RECORD_AUDIO)
+        }
+    }
+
+    private fun setupUI() {
+        val ancSwitch = findViewById<Switch>(R.id.ancSwitch)
+        val statusText = findViewById<TextView>(R.id.statusText)
+
+        ancSwitch.setOnCheckedChangeListener { _, isChecked ->
+            isAncActive = isChecked
+            if (isChecked) {
+                startAnc()
+                AncForegroundService.start(this)
+                statusText.text = getString(R.string.status_active)
+            } else {
+                stopAnc()
+                AncForegroundService.stop(this)
+                statusText.text = getString(R.string.status_inactive)
+            }
+        }
+
+        // SeekBars
+        setupSeekBar(R.id.noiseReductionSeek) { v -> noiseReductionLevel = v / 100f; saveSettings() }
+        setupSeekBar(R.id.musicCleanupSeek) { v -> musicCleanupLevel = v / 100f; saveSettings() }
+        setupSeekBar(R.id.bassBoostSeek) { v -> bassBoostLevel = v / 100f; effectManager?.setBassBoost((v * 10).coerceAtMost(1000)); saveSettings() }
+        setupSeekBar(R.id.trebleBoostSeek) { v -> trebleBoostLevel = v / 100f; saveSettings() }
+        setupSeekBar(R.id.voiceClaritySeek) { v -> voiceClarityLevel = v / 100f; saveSettings() }
+        setupSeekBar(R.id.virtualizerSeek) { v -> effectManager?.setVirtualizer(v * 10); saveSettings() }
+        setupSeekBar(R.id.loudnessSeek) { v -> effectManager?.setLoudness(v * 10); saveSettings() }
+
+        // Preset spinner
+        val presetSpinner = findViewById<Spinner>(R.id.presetSpinner)
+        val presets = AudioEffectManager.Preset.values().map { it.name }
+        presetSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, presets).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        presetSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, pos: Int, id: Long) {
+                val preset = AudioEffectManager.Preset.values()[pos]
+                currentPreset = preset
+                effectManager?.applyPreset(preset)
+                presetManager.savePresetName(preset.name)
+                updateEqSliders()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        // EQ sliders (10 bands)
+        for (i in 0 until 10) {
+            val seekId = resources.getIdentifier("eqBand$i", "id", packageName)
+            if (seekId != 0) {
+                setupSeekBar(seekId) { v ->
+                    effectManager?.setBandLevel(i, v - 15)
+                    saveEqSettings()
+                }
+            }
+        }
+
+        // Reverb spinner
+        val reverbSpinner = findViewById<Spinner>(R.id.reverbSpinner)
+        val reverbPresets = arrayOf("None", "Small Room", "Medium Room", "Large Room", "Plate", "Hall")
+        reverbSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, reverbPresets).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        reverbSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, pos: Int, id: Long) {
+                effectManager?.setReverb(pos.toShort())
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+    }
+
+    private fun setupSeekBar(id: Int, onChange: (Int) -> Unit) {
+        val seekBar = findViewById<SeekBar>(id)
+        seekBar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) { onChange(progress) }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+    }
+
+    private fun startAnc() {
+        val minBufferSize = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_IN, AUDIO_FORMAT)
+        val bufferSize = maxOf(minBufferSize, BUFFER_SIZE * 2)
+
+        audioRecord = AudioRecord(MediaRecorder.AudioSource.MIC, SAMPLE_RATE, CHANNEL_IN, AUDIO_FORMAT, bufferSize)
+        audioTrack = AudioTrack(AudioManager.STREAM_MUSIC, SAMPLE_RATE, CHANNEL_OUT, AUDIO_FORMAT, bufferSize, AudioTrack.MODE_STREAM)
+
+        // Setup audio effects on the output session
+        audioTrack?.let { track ->
+            effectManager = AudioEffectManager(track.audioSessionId)
+            effectManager?.applyPreset(currentPreset)
+        }
+
+        audioRecord?.startRecording()
+        audioTrack?.play()
+
+        processingThread = Thread {
+            val buffer = ShortArray(BUFFER_SIZE)
+            val noiseProfile = FloatArray(BUFFER_SIZE / 2 + 1)
+            var calibrated = false
+            var calibrationSamples = 0
+
+            while (isAncActive) {
+                val read = audioRecord?.read(buffer, 0, BUFFER_SIZE) ?: 0
+                if (read > 0) {
+                    if (!calibrated) {
+                        for (i in buffer.indices) {
+                            noiseProfile[i % noiseProfile.size] += abs(buffer[i].toFloat())
+                        }
+                        calibrationSamples++
+                        if (calibrationSamples > (SAMPLE_RATE / BUFFER_SIZE * 0.5).toInt()) {
+                            calibrated = true
+                            for (i in noiseProfile.indices) noiseProfile[i] /= calibrationSamples
+                        }
+                    }
+                    val output = applyNoiseReduction(buffer, noiseProfile)
+                    val enhanced = applyEnhancements(output)
+                    audioTrack?.write(enhanced, 0, enhanced.size)
+                }
+            }
+        }
+        processingThread?.start()
+    }
+
+    private fun applyNoiseReduction(input: ShortArray, noiseProfile: FloatArray): ShortArray {
+        val output = ShortArray(input.size)
+        val alpha = noiseReductionLevel
+        for (i in input.indices) {
+            val sample = input[i].toFloat()
+            val magnitude = abs(sample)
+            val threshold = noiseProfile[i % noiseProfile.size] * (1f + alpha)
+            val gain = if (magnitude > threshold) 1f else (1f - alpha * 0.5f)
+            output[i] = (sample * gain).toInt().toShort()
+        }
+        return output
+    }
+
+    private fun applyEnhancements(input: ShortArray): ShortArray {
+        val output = ShortArray(input.size)
+        for (i in input.indices) {
+            var sample = input[i].toFloat()
+            if (bassBoostLevel > 0 && i > 0) {
+                sample += (input[i - 1].toFloat() - sample) * bassBoostLevel * 0.3f
+            }
+            if (trebleBoostLevel > 0 && i > 1) {
+                val diff = sample - input[i - 1].toFloat()
+                sample += diff * trebleBoostLevel * 0.5f
+            }
+            if (voiceClarityLevel > 0) {
+                sample *= (1f + voiceClarityLevel * 0.2f)
+            }
+            if (musicCleanupLevel > 0) {
+                sample *= (1f - musicCleanupLevel * 0.1f)
+            }
+            output[i] = sample.coerceIn(-32768f, 32767f).toInt().toShort()
+        }
+        return output
+    }
+
+    private fun stopAnc() {
+        isAncActive = false
+        processingThread?.join(1000)
+        audioRecord?.stop()
+        audioRecord?.release()
+        audioTrack?.stop()
+        audioTrack?.release()
+        effectManager?.release()
+        audioRecord = null
+        audioTrack = null
+        effectManager = null
+    }
+
+    private fun restoreSettings() {
+        noiseReductionLevel = presetManager.getFloat("noise_reduction", 0.5f)
+        musicCleanupLevel = presetManager.getFloat("music_cleanup", 0.3f)
+        bassBoostLevel = presetManager.getFloat("bass_boost", 0f)
+        trebleBoostLevel = presetManager.getFloat("treble_boost", 0f)
+        voiceClarityLevel = presetManager.getFloat("voice_clarity", 0.5f)
+
+        findViewById<SeekBar>(R.id.noiseReductionSeek)?.progress = (noiseReductionLevel * 100).toInt()
+        findViewById<SeekBar>(R.id.musicCleanupSeek)?.progress = (musicCleanupLevel * 100).toInt()
+        findViewById<SeekBar>(R.id.bassBoostSeek)?.progress = (bassBoostLevel * 100).toInt()
+        findViewById<SeekBar>(R.id.trebleBoostSeek)?.progress = (trebleBoostLevel * 100).toInt()
+        findViewById<SeekBar>(R.id.voiceClaritySeek)?.progress = (voiceClarityLevel * 100).toInt()
+
+        val presetName = presetManager.getPresetName()
+        val presetIndex = AudioEffectManager.Preset.values().indexOfFirst { it.name == presetName }
+        if (presetIndex >= 0) findViewById<Spinner>(R.id.presetSpinner)?.setSelection(presetIndex)
+
+        // Restore EQ bands
+        val bands = presetManager.getEqBands()
+        for (i in bands.indices) {
+            val seekId = resources.getIdentifier("eqBand$i", "id", packageName)
+            if (seekId != 0) findViewById<SeekBar>(seekId)?.progress = bands[i] + 15
+        }
+    }
+
+    private fun saveSettings() {
+        presetManager.saveFloat("noise_reduction", noiseReductionLevel)
+        presetManager.saveFloat("music_cleanup", musicCleanupLevel)
+        presetManager.saveFloat("bass_boost", bassBoostLevel)
+        presetManager.saveFloat("treble_boost", trebleBoostLevel)
+        presetManager.saveFloat("voice_clarity", voiceClarityLevel)
+    }
+
+    private fun saveEqSettings() {
+        val levels = IntArray(10) { i ->
+            val seekId = resources.getIdentifier("eqBand$i", "id", packageName)
+            if (seekId != 0) (findViewById<SeekBar>(seekId)?.progress ?: 15) - 15 else 0
+        }
+        presetManager.saveEqBands(levels)
+    }
+
+    private fun updateEqSliders() {
+        for (i in 0 until 10) {
+            val seekId = resources.getIdentifier("eqBand$i", "id", packageName)
+            if (seekId != 0) {
+                findViewById<SeekBar>(seekId)?.progress = effectManager?.getBandLevel(i)?.plus(15) ?: 15
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        stopAnc()
+    }
+}
