@@ -1,0 +1,13 @@
+[package]
+name = "deepfilternet-anc"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "deepfilternet_anc"
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21"
+# DeepFilterNet dependencies would go here
+# deepfilternet = "0.5"
