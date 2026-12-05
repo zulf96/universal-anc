@@ -10,7 +10,7 @@
     <string name="status_inactive">ANC متوقف</string>
     <string name="reset_defaults">إعادة تعيين للإعدادات الافتراضية</string>
     <string name="virtualizer">صوت ثلاثي الأبعاد (Virtualizer)</string>
-    <string name="loudness">تعزيز громكости</string>
+    <string name="loudness">تعزيز مستوى الصوت</string>
     <string name="eq_title">معادل 10 bands</string>
     <string name="reverb">صدى (Reverb)</string>
     <string name="preset_label">الإعداد المسبق (Preset)</string>
