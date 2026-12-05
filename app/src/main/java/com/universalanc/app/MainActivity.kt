@@ -503,14 +503,17 @@ class MainActivity : AppCompatActivity() {
             try {
                 while (isToneActive) {
                     // Generate 1000Hz sine wave (peak hearing sensitivity)
+                    if (tonePhase < 5f) {
+                        android.util.Log.i("UniversalANC", "TONE phase=$tonePhase freq=$toneFreq sr=$SAMPLE_RATE")
+                    }
                     for (i in buf.indices step 2) {
                         val sample = (18000f * kotlin.math.sin(2f * kotlin.math.PI.toFloat() * toneFreq * tonePhase / SAMPLE_RATE)).toInt().toShort()
                         buf[i] = sample     // left
                         buf[i + 1] = sample // right
                         tonePhase++
                     }
-                    if (tonePhase < 3) {
-                        android.util.Log.i("UniversalANC", "TONE sample[0]=${buf[0]} sample[2]=${buf[2]} size=${buf.size}")
+                    if (tonePhase < 5f * 480) {
+                        android.util.Log.i("UniversalANC", "TONE samples[0..3]=${buf[0]},${buf[1]},${buf[2]},${buf[3]}")
                     }
                     toneTrack?.write(buf, 0, buf.size)
                 }
