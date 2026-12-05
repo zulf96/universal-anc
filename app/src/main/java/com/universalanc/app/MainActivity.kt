@@ -499,11 +499,14 @@ class MainActivity : AppCompatActivity() {
             musicEffectManager?.applyPreset(currentPreset)
         }
         val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
-        val devices = am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)
         var a2dpDevice: android.media.AudioDeviceInfo? = null
-        devices.forEach { d ->
-            android.util.Log.i("UniversalANC", "AUDIO DEVICE: type=${d.type} name=${d.productName} addr=${d.address}")
-            if (d.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) a2dpDevice = d
+        for (flag in intArrayOf(android.media.AudioManager.GET_DEVICES_OUTPUTS, android.media.AudioManager.GET_DEVICES_INPUTS, android.media.AudioManager.GET_DEVICES_ALL)) {
+            val devices = am.getDevices(flag)
+            android.util.Log.i("UniversalANC", "DEVICES flag=$flag count=${devices.size}")
+            devices.forEach { d ->
+                android.util.Log.i("UniversalANC", "  type=${d.type} name=${d.productName} addr=${d.address}")
+                if (d.type == 8 || d.type == 26 || d.type == 27) a2dpDevice = d
+            }
         }
         // Force route to Bluetooth A2DP if connected (before play)
         if (a2dpDevice != null) {
