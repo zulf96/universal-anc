@@ -1,55 +1,122 @@
 package com.universalanc.app
 
 import android.content.ContentUris
-import android.content.Context
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioManager
-import android.media.AudioTrack
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
-import android.widget.ArrayAdapter
-import android.widget.ListView
-import android.widget.TextView
+import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
-import java.io.File
+import java.util.*
 
 class MusicPlayerActivity : AppCompatActivity() {
 
     private var mediaPlayer: MediaPlayer? = null
-    private var currentTrack: String? = null
+    private var songs: List<Song> = emptyList()
+    private var currentIndex = 0
+    private var isShuffle = false
+    private var isRepeat = false
+    private var seekBar: SeekBar? = null
+    private var statusText: TextView? = null
+    private var titleText: TextView? = null
+    private var handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var updateRunnable: Runnable? = null
+
+    data class Song(val title: String, val artist: String, val uri: Uri, val duration: Long)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val layout = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             setPadding(16, 16, 16, 16)
         }
-        val title = TextView(this).apply { text = "مكتبة الموسيقى"; textSize = 20f }
-        layout.addView(title)
 
+        titleText = TextView(this).apply { text = "مكتبة الموسيقى"; textSize = 20f; gravity = android.view.Gravity.CENTER }
+        layout.addView(titleText)
+
+        // Now playing info
+        val nowPlaying = TextView(this).apply { text = "لم يتم اختيار أغنية"; textSize = 14f; gravity = android.view.Gravity.CENTER }
+        layout.addView(nowPlaying)
+
+        // Seek bar
+        seekBar = SeekBar(this).apply { max = 1000 }
+        layout.addView(seekBar)
+
+        // Time labels
+        val timeLayout = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val currentTime = TextView(this).apply { text = "0:00" }
+        val totalTime = TextView(this).apply { text = "0:00" }
+        timeLayout.addView(currentTime, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        timeLayout.addView(totalTime, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        layout.addView(timeLayout)
+
+        // Controls
+        val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER }
+        val prevBtn = Button(this).apply { text = "⏮" }
+        val playBtn = Button(this).apply { text = "▶" }
+        val nextBtn = Button(this).apply { text = "⏭" }
+        val shuffleBtn = Button(this).apply { text = "🔀" }
+        val repeatBtn = Button(this).apply { text = "🔁" }
+        controls.addView(prevBtn)
+        controls.addView(playBtn)
+        controls.addView(nextBtn)
+        controls.addView(shuffleBtn)
+        controls.addView(repeatBtn)
+        layout.addView(controls)
+
+        statusText = TextView(this).apply { text = "اختر أغنية للتشغيل"; textSize = 12f }
+        layout.addView(statusText)
+
+        // Song list
         val listView = ListView(this)
-        layout.addView(listView)
-
-        val status = TextView(this).apply { text = "اختر أغنية للتشغيل" }
-        layout.addView(status)
+        layout.addView(listView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
         setContentView(layout)
 
-        val songs = loadSongs()
-        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, songs.map { it.title })
+        songs = loadSongs()
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_2, android.R.id.text1, songs.map { it.title })
         listView.adapter = adapter
 
         listView.setOnItemClickListener { _, _, position, _ ->
-            val song = songs[position]
-            playSong(song.uri, status)
+            currentIndex = position
+            playSong(songs[position], nowPlaying)
         }
-    }
 
-    data class Song(val title: String, val uri: Uri)
+        playBtn.setOnClickListener {
+            mediaPlayer?.let {
+                if (it.isPlaying) {
+                    it.pause()
+                    playBtn.text = "▶"
+                } else {
+                    it.start()
+                    playBtn.text = "⏸"
+                    startProgressUpdate(currentTime, totalTime)
+                }
+            }
+        }
+
+        prevBtn.setOnClickListener { playPrevious(nowPlaying) }
+        nextBtn.setOnClickListener { playNext(nowPlaying) }
+
+        shuffleBtn.setOnClickListener {
+            isShuffle = !isShuffle
+            shuffleBtn.text = if (isShuffle) "🔀✓" else "🔀"
+        }
+
+        repeatBtn.setOnClickListener {
+            isRepeat = !isRepeat
+            repeatBtn.text = if (isRepeat) "🔁✓" else "🔁"
+        }
+
+        seekBar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser) mediaPlayer?.seekTo(progress * mediaPlayer!!.duration / 1000)
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+    }
 
     private fun loadSongs(): List<Song> {
         val songs = mutableListOf<Song>()
@@ -60,40 +127,94 @@ class MusicPlayerActivity : AppCompatActivity() {
         }
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,
-            MediaStore.Audio.Media.TITLE
+            MediaStore.Audio.Media.TITLE,
+            MediaStore.Audio.Media.ARTIST,
+            MediaStore.Audio.Media.DURATION
         )
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
-        contentResolver.query(collection, projection, selection, null, null)?.use { cursor ->
+        contentResolver.query(collection, projection, selection, null, "${MediaStore.Audio.Media.TITLE} ASC")?.use { cursor ->
             val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+            val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+            val durCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idCol)
                 val title = cursor.getString(titleCol) ?: "Unknown"
+                val artist = cursor.getString(artistCol) ?: "Unknown Artist"
+                val duration = cursor.getLong(durCol)
                 val uri = ContentUris.withAppendedId(collection, id)
-                songs.add(Song(title, uri))
+                songs.add(Song(title, artist, uri, duration))
             }
         }
         return songs
     }
 
-    private fun playSong(uri: Uri, status: TextView) {
+    private fun playSong(song: Song, nowPlaying: TextView) {
         mediaPlayer?.release()
         mediaPlayer = MediaPlayer().apply {
             setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build()
             )
-            setDataSource(this@MusicPlayerActivity, uri)
+            setDataSource(this@MusicPlayerActivity, song.uri)
             prepare()
             start()
+            setOnCompletionListener {
+                if (isRepeat) playSong(song, nowPlaying)
+                else playNext(nowPlaying)
+            }
         }
-        status.text = "تشغيل: $uri"
+        nowPlaying.text = "${song.title} — ${song.artist}"
+        statusText?.text = "تشغيل: ${song.title}"
+        startProgressUpdate(
+            findViewById<TextView>(android.R.id.text1) ?: nowPlaying,
+            findViewById<TextView>(android.R.id.text2) ?: nowPlaying
+        )
+    }
+
+    private fun playNext(nowPlaying: TextView) {
+        if (songs.isEmpty()) return
+        currentIndex = if (isShuffle) Random().nextInt(songs.size) else (currentIndex + 1) % songs.size
+        playSong(songs[currentIndex], nowPlaying)
+    }
+
+    private fun playPrevious(nowPlaying: TextView) {
+        if (songs.isEmpty()) return
+        currentIndex = if (currentIndex > 0) currentIndex - 1 else songs.size - 1
+        playSong(songs[currentIndex], nowPlaying)
+    }
+
+    private fun startProgressUpdate(currentTime: TextView, totalTime: TextView) {
+        updateRunnable?.let { handler.removeCallbacks(it) }
+        updateRunnable = object : Runnable {
+            override fun run() {
+                mediaPlayer?.let {
+                    val pos = it.currentPosition
+                    val dur = it.duration
+                    if (dur > 0) {
+                        seekBar?.progress = pos * 1000 / dur
+                        currentTime.text = formatTime(pos)
+                        totalTime.text = formatTime(dur)
+                    }
+                }
+                handler.postDelayed(this, 500)
+            }
+        }
+        handler.post(updateRunnable!!)
+    }
+
+    private fun formatTime(ms: Int): String {
+        val sec = ms / 1000
+        val min = sec / 60
+        val rem = sec % 60
+        return "%d:%02d".format(min, rem)
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        updateRunnable?.let { handler.removeCallbacks(it) }
         mediaPlayer?.release()
         mediaPlayer = null
     }
