@@ -239,6 +239,24 @@ class MusicPlayerActivity : AppCompatActivity() {
             mediaPlayer = mp
             nowPlaying.text = "${song.title} — ${song.artist}"
             statusText?.text = "تشغيل: ${song.title}"
+            android.util.Log.i("MusicPlayer", "Playback started, duration=${mp.duration}, isPlaying=${mp.isPlaying}")
+            // Find time labels
+            val timeViews = mutableListOf<TextView>()
+            // Start progress update with first two TextViews that show time
+            handler.post(object : Runnable {
+                override fun run() {
+                    mp.let {
+                        if (it.isPlaying) {
+                            val pos = it.currentPosition
+                            val dur = it.duration
+                            if (dur > 0) {
+                                seekBar?.progress = pos * 1000 / dur
+                            }
+                        }
+                    }
+                    handler.postDelayed(this, 500)
+                }
+            })
         } catch (e: Exception) {
             statusText?.text = "خطأ في التشغيل: ${e.message}"
             android.util.Log.e("MusicPlayer", "playSong failed", e)
