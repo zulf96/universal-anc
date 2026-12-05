@@ -18,6 +18,7 @@ class MusicPlayerActivity : AppCompatActivity() {
     private var isShuffle = false
     private var isRepeat = false
     private var seekBar: SeekBar? = null
+    private var songListView: ListView? = null
     private var statusText: TextView? = null
     private var titleText: TextView? = null
     private var handler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -27,6 +28,10 @@ class MusicPlayerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Request storage permission
+        if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE), 100)
+        }
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(16, 16, 16, 16)
@@ -70,13 +75,18 @@ class MusicPlayerActivity : AppCompatActivity() {
 
         // Song list
         val listView = ListView(this)
+        songListView = listView
         layout.addView(listView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
         setContentView(layout)
 
-        songs = loadSongs()
-        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_2, android.R.id.text1, songs.map { it.title })
-        listView.adapter = adapter
+        if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            songs = loadSongs()
+            val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_2, android.R.id.text1, songs.map { it.title })
+            listView.adapter = adapter
+        } else {
+            statusText?.text = "يتطلب إذن الوصول للملفات"
+        }
 
         listView.setOnItemClickListener { _, _, position, _ ->
             currentIndex = position
@@ -243,6 +253,16 @@ class MusicPlayerActivity : AppCompatActivity() {
         val min = sec / 60
         val rem = sec % 60
         return "%d:%02d".format(min, rem)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 100 && grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            songs = loadSongs()
+            val listView = songListView ?: return
+            val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_2, android.R.id.text1, songs.map { it.title })
+            listView.adapter = adapter
+        }
     }
 
     override fun onDestroy() {
