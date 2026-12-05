@@ -85,6 +85,7 @@ class MusicPlayerActivity : AppCompatActivity() {
             android.util.Log.i("MusicPlayer", "Loaded ${songs.size} songs")
             val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_2, android.R.id.text1, songs.map { it.title })
             listView.adapter = adapter
+            adapter.notifyDataSetChanged()
         } else {
             statusText?.text = "يتطلب إذن الوصول للملفات"
         }
@@ -263,6 +264,7 @@ class MusicPlayerActivity : AppCompatActivity() {
             val listView = songListView ?: return
             val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_2, android.R.id.text1, songs.map { it.title })
             listView.adapter = adapter
+            adapter.notifyDataSetChanged()
         }
     }
 
