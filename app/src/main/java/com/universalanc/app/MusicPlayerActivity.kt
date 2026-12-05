@@ -18,7 +18,7 @@ class MusicPlayerActivity : AppCompatActivity() {
     private var isShuffle = false
     private var isRepeat = false
     private var seekBar: SeekBar? = null
-    private var songListView: ListView? = null
+    private var songContainer: LinearLayout? = null
     private var statusText: TextView? = null
     private var titleText: TextView? = null
     private var handler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -73,19 +73,31 @@ class MusicPlayerActivity : AppCompatActivity() {
         statusText = TextView(this).apply { text = "اختر أغنية للتشغيل"; textSize = 12f }
         layout.addView(statusText)
 
-        // Song list
-        val listView = ListView(this)
-        songListView = listView
-        layout.addView(listView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
+        // Song list (ScrollView + LinearLayout for reliability)
+        val scrollView = ScrollView(this)
+        val songContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        this.songContainer = songContainer
+        scrollView.addView(songContainer)
+        layout.addView(scrollView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
         setContentView(layout)
 
         if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             songs = loadSongs()
             android.util.Log.i("MusicPlayer", "Loaded ${songs.size} songs")
-            val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_2, android.R.id.text1, songs.map { it.title })
-            listView.adapter = adapter
-            adapter.notifyDataSetChanged()
+            songContainer.removeAllViews()
+            songs.forEachIndexed { index, song ->
+                val tv = TextView(this).apply {
+                    text = "${song.title} — ${song.artist}"
+                    textSize = 14f
+                    setPadding(16, 16, 16, 16)
+                    setOnClickListener {
+                        currentIndex = index
+                        playSong(song, nowPlaying)
+                    }
+                }
+                songContainer.addView(tv)
+            }
         } else {
             statusText?.text = "يتطلب إذن الوصول للملفات"
         }
@@ -261,10 +273,20 @@ class MusicPlayerActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 100 && grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             songs = loadSongs()
-            val listView = songListView ?: return
-            val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_2, android.R.id.text1, songs.map { it.title })
-            listView.adapter = adapter
-            adapter.notifyDataSetChanged()
+            songs = loadSongs()
+            songContainer?.removeAllViews()
+            songs.forEachIndexed { index, song ->
+                val tv = TextView(this).apply {
+                    text = "${song.title} — ${song.artist}"
+                    textSize = 14f
+                    setPadding(16, 16, 16, 16)
+                    setOnClickListener {
+                        currentIndex = index
+                        playSong(song, nowPlaying)
+                    }
+                }
+                songContainer?.addView(tv)
+            }
         }
     }
 
