@@ -14,9 +14,9 @@ class BiquadFilter {
     private var a1 = 0f; private var a2 = 0f
     private var z1 = 0f; private var z2 = 0f
 
-    fun configure(b0: Float, b1: Float, b2: Float, a1: Float, a2: Float) {
-        this.b0 = b0; this.b1 = b1; this.b2 = b2
-        this.a1 = a1; this.a2 = a2
+    fun configure(coeffs: FloatArray) {
+        this.b0 = coeffs[0]; this.b1 = coeffs[1]; this.b2 = coeffs[2]
+        this.a1 = coeffs[3]; this.a2 = coeffs[4]
         z1 = 0f; z2 = 0f
     }
 
@@ -41,7 +41,7 @@ class ParametricEqualizer(sampleRate: Int = 44100) {
         configs.forEach { cfg ->
             bands.add(cfg)
             val f = BiquadFilter()
-            f.configure(*computeCoefficients(cfg))
+            f.configure(computeCoefficients(cfg))
             filters.add(f)
         }
     }
@@ -49,14 +49,14 @@ class ParametricEqualizer(sampleRate: Int = 44100) {
     fun addBand(cfg: PeqBandConfig) {
         bands.add(cfg)
         val f = BiquadFilter()
-        f.configure(*computeCoefficients(cfg))
+        f.configure(computeCoefficients(cfg))
         filters.add(f)
     }
 
     fun updateBand(index: Int, cfg: PeqBandConfig) {
         if (index in bands.indices) {
             bands[index] = cfg
-            filters[index].configure(*computeCoefficients(cfg))
+            filters[index].configure(computeCoefficients(cfg))
         }
     }
 

@@ -86,7 +86,7 @@ class MainActivity : AppCompatActivity() {
                 // Apply Parametric EQ from profile (AutoEq PEQ)
                 if (profile.peqBands.isNotEmpty()) {
                     val peqConfigs = profile.peqBands.map { peq ->
-                        ParametricEqualizer.PeqBandConfig(
+                        PeqBandConfig(
                             type = peq.type,
                             fc = peq.fc,
                             q = peq.q,
