@@ -36,11 +36,13 @@
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="@string/noise_reduction" android:layout_marginTop="16dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تقليل الضوضاء المحيطة (ANC)" android:textSize="10sp" android:textColor="#888888" />
         <SeekBar android:id="@+id/noiseReductionSeek" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:max="100" android:progress="50" />
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="@string/music_cleanup" android:layout_marginTop="8dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تنقية الموسيقى من التشويش" android:textSize="10sp" android:textColor="#888888" />
         <SeekBar android:id="@+id/musicCleanupSeek" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:max="100" android:progress="30" />
 
