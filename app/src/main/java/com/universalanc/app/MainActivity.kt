@@ -121,11 +121,11 @@ class MainActivity : AppCompatActivity() {
             isAncActive = isChecked
             if (isChecked) {
                 startAnc()
-                AncForegroundService.start(this)
+                AncForegroundService.startAnc(this)
                 statusText.text = getString(R.string.status_active)
             } else {
                 stopAnc()
-                AncForegroundService.stop(this)
+                AncForegroundService.stopAnc(this)
                 statusText.text = getString(R.string.status_inactive)
             }
         }
@@ -136,10 +136,12 @@ class MainActivity : AppCompatActivity() {
             if (isChecked) {
                 globalEffectManager = globalEffectManager ?: AudioEffectManager(0)
                 globalEffectManager?.applyPreset(currentPreset)
+                AncForegroundService.startEnhance(this)
                 statusText.text = "تعزيز الصوت نشط"
             } else {
                 globalEffectManager?.release()
                 globalEffectManager = null
+                AncForegroundService.stopEnhance(this)
                 statusText.text = "تعزيز الصوت متوقف"
             }
         }

@@ -15,13 +15,16 @@ class AncForegroundService : Service() {
 
     companion object {
         const val CHANNEL_ID = "universal_anc_channel"
-        const val NOTIF_ID = 1
-        const val ACTION_START = "ACTION_START"
-        const val ACTION_STOP = "ACTION_STOP"
+        const val NOTIF_ID_ANC = 1
+        const val NOTIF_ID_ENHANCE = 2
+        const val ACTION_START_ANC = "ACTION_START_ANC"
+        const val ACTION_STOP_ANC = "ACTION_STOP_ANC"
+        const val ACTION_START_ENHANCE = "ACTION_START_ENHANCE"
+        const val ACTION_STOP_ENHANCE = "ACTION_STOP_ENHANCE"
 
-        fun start(context: Context) {
+        fun startAnc(context: Context) {
             val intent = Intent(context, AncForegroundService::class.java).apply {
-                action = ACTION_START
+                action = ACTION_START_ANC
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
@@ -30,8 +33,29 @@ class AncForegroundService : Service() {
             }
         }
 
-        fun stop(context: Context) {
-            context.stopService(Intent(context, AncForegroundService::class.java))
+        fun stopAnc(context: Context) {
+            val intent = Intent(context, AncForegroundService::class.java).apply {
+                action = ACTION_STOP_ANC
+            }
+            context.startService(intent)
+        }
+
+        fun startEnhance(context: Context) {
+            val intent = Intent(context, AncForegroundService::class.java).apply {
+                action = ACTION_START_ENHANCE
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+
+        fun stopEnhance(context: Context) {
+            val intent = Intent(context, AncForegroundService::class.java).apply {
+                action = ACTION_STOP_ENHANCE
+            }
+            context.startService(intent)
         }
     }
 
@@ -42,11 +66,20 @@ class AncForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_START -> {
+            ACTION_START_ANC -> {
                 val notification = buildNotification("ANC نشط — إلغاء الضوضاء فعال")
-                startForeground(NOTIF_ID, notification)
+                startForeground(NOTIF_ID_ANC, notification)
             }
-            ACTION_STOP -> stopSelf()
+            ACTION_STOP_ANC -> {
+                stopForeground(NOTIF_ID_ANC)
+            }
+            ACTION_START_ENHANCE -> {
+                val notification = buildNotification("تعزيز الصوت نشط — EQ/باس/صوت ثلاثي الأبعاد")
+                startForeground(NOTIF_ID_ENHANCE, notification)
+            }
+            ACTION_STOP_ENHANCE -> {
+                stopForeground(NOTIF_ID_ENHANCE)
+            }
         }
         return START_STICKY
     }
@@ -57,7 +90,7 @@ class AncForegroundService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID, "Universal ANC", NotificationManager.IMPORTANCE_LOW
-            ).apply { description = "إلغاء الضوضاء نشط" }
+            ).apply { description = "إلغاء الضوضاء وتعزيز الصوت نشط" }
             (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
                 .createNotificationChannel(channel)
         }
