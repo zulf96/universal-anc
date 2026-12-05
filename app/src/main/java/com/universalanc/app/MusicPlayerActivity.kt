@@ -160,14 +160,38 @@ class MusicPlayerActivity : AppCompatActivity() {
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build()
             )
-            // Use file descriptor for more reliable playback
-            val fd = contentResolver.openFileDescriptor(song.uri, "r")
-            if (fd != null) {
-                mp.setDataSource(fd.fileDescriptor)
-                fd.close()
-            } else {
-                mp.setDataSource(this@MusicPlayerActivity, song.uri)
+            // Try multiple approaches for reliable playback
+            var success = false
+            try {
+                val fd = contentResolver.openFileDescriptor(song.uri, "r")
+                if (fd != null) {
+                    mp.setDataSource(fd.fileDescriptor)
+                    fd.close()
+                    success = true
+                }
+            } catch (e: Exception) {
+                android.util.Log.w("MusicPlayer", "fd approach failed: ${e.message}")
             }
+            if (!success) {
+                try {
+                    mp.setDataSource(this@MusicPlayerActivity, song.uri)
+                    success = true
+                } catch (e: Exception) {
+                    android.util.Log.w("MusicPlayer", "uri approach failed: ${e.message}")
+                }
+            }
+            if (!success) {
+                // Last resort: copy to temp file
+                val input = contentResolver.openInputStream(song.uri)
+                if (input != null) {
+                    val tempFile = java.io.File(cacheDir, "temp_audio.mp3")
+                    tempFile.outputStream().use { out -> input.copyTo(out) }
+                    input.close()
+                    mp.setDataSource(tempFile.absolutePath)
+                    success = true
+                }
+            }
+            if (!success) throw IOException("All playback methods failed")
             mp.prepare()
             mp.start()
             mp.setOnCompletionListener {
