@@ -58,8 +58,12 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         requestAudioPermission()
-        setupUI()
-        restoreSettings()
+        // Defer heavy init off main thread to avoid UI freeze
+        Thread {
+            headphoneManager.loadProfiles()
+            runOnUiThread { setupUI() }
+        }.start()
+        Thread { restoreSettings() }.start()
     }
 
     private fun requestAudioPermission() {
@@ -75,7 +79,6 @@ class MainActivity : AppCompatActivity() {
         val statusText = findViewById<TextView>(R.id.statusText)
 
         // Headphone profile spinner (AutoEq)
-        headphoneManager.loadProfiles()
         val headphoneSpinner = findViewById<Spinner>(R.id.headphoneSpinner)
         val profileNames = listOf("لا يوجد (افتراضي)") + headphoneManager.getProfiles().map { it.name }
         headphoneSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, profileNames).apply {
