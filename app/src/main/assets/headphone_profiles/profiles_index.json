@@ -1,0 +1,14 @@
+{
+  "profiles": [
+    {"id": "sennheiser_hd650", "name": "Sennheiser HD 650", "brand": "Sennheiser", "type": "over-ear"},
+    {"id": "sennheiser_hd800", "name": "Sennheiser HD 800", "brand": "Sennheiser", "type": "over-ear"},
+    {"id": "sony_wh1000xm4", "name": "Sony WH-1000XM4", "brand": "Sony", "type": "over-ear"},
+    {"id": "sony_wh1000xm5", "name": "Sony WH-1000XM5", "brand": "Sony", "type": "over-ear"},
+    {"id": "airpods_pro", "name": "Apple AirPods Pro", "brand": "Apple", "type": "in-ear"},
+    {"id": "airpods_pro2", "name": "Apple AirPods Pro 2", "brand": "Apple", "type": "in-ear"},
+    {"id": "bose_qc45", "name": "Bose QuietComfort 45", "brand": "Bose", "type": "over-ear"},
+    {"id": "bose_qc35ii", "name": "Bose QC35 II", "brand": "Bose", "type": "over-ear"},
+    {"id": "akg_k371", "name": "AKG K371", "brand": "AKG", "type": "over-ear"},
+    {"id": "moondrop_aria", "name": "Moondrop Aria", "brand": "Moondrop", "type": "in-ear"}
+  ]
+}

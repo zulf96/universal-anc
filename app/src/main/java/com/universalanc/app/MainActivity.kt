@@ -22,6 +22,7 @@ class MainActivity : AppCompatActivity() {
     private var processingThread: Thread? = null
     private var effectManager: AudioEffectManager? = null
     private val presetManager by lazy { PresetManager(this) }
+    private val headphoneManager by lazy { HeadphoneProfileManager(this) }
 
     // DSP parameters
     private var noiseReductionLevel = 0.5f
@@ -60,6 +61,29 @@ class MainActivity : AppCompatActivity() {
     private fun setupUI() {
         val ancSwitch = findViewById<Switch>(R.id.ancSwitch)
         val statusText = findViewById<TextView>(R.id.statusText)
+
+        // Headphone profile spinner (AutoEq)
+        headphoneManager.loadProfiles()
+        val headphoneSpinner = findViewById<Spinner>(R.id.headphoneSpinner)
+        val profileNames = listOf("Нет (по умолчанию)") + headphoneManager.getProfiles().map { it.name }
+        headphoneSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, profileNames).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        headphoneSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, pos: Int, id: Long) {
+                if (pos == 0) return
+                val profile = headphoneManager.getProfiles()[pos - 1]
+                // Apply 10-band EQ from profile
+                profile.eqBands10.forEachIndexed { i, level ->
+                    effectManager?.setBandLevel(i, level)
+                    val seekId = resources.getIdentifier("eqBand$i", "id", packageName)
+                    if (seekId != 0) findViewById<SeekBar>(seekId)?.progress = level + 15
+                }
+                presetManager.saveEqBands(profile.eqBands10)
+                statusText.text = "Профиль: ${profile.name}"
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
 
         ancSwitch.setOnCheckedChangeListener { _, isChecked ->
             isAncActive = isChecked

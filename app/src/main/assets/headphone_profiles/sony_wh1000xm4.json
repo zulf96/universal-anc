@@ -1,0 +1,15 @@
+{
+  "id": "sony_wh1000xm4",
+  "name": "Sony Wh1000xm4",
+  "brand": "Unknown",
+  "type": "over-ear",
+  "target": "Harman over-ear 2018",
+  "bands": [
+    {"type": "low_shelf", "fc": 105, "q": 0.7, "gain": 2.0},
+    {"type": "peaking", "fc": 200, "q": 1.0, "gain": -1.0},
+    {"type": "peaking", "fc": 1000, "q": 1.5, "gain": 1.5},
+    {"type": "peaking", "fc": 3000, "q": 2.0, "gain": -1.5},
+    {"type": "high_shelf", "fc": 8000, "q": 0.7, "gain": 2.0}
+  ],
+  "eq_bands_10": [2, 1, 1, 0, 0, 1, -1, 0, 1, 2]
+}
