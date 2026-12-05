@@ -509,6 +509,9 @@ class MainActivity : AppCompatActivity() {
                         buf[i + 1] = sample // right
                         tonePhase++
                     }
+                    if (tonePhase < 3) {
+                        android.util.Log.i("UniversalANC", "TONE sample[0]=${buf[0]} sample[2]=${buf[2]} size=${buf.size}")
+                    }
                     toneTrack?.write(buf, 0, buf.size)
                 }
             } catch (e: Exception) {
