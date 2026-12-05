@@ -166,7 +166,7 @@ class MainActivity : AppCompatActivity() {
                         calibrationSamples++
                         if (calibrationSamples > (SAMPLE_RATE / BUFFER_SIZE * 0.5).toInt()) {
                             calibrated = true
-                            for (i in noiseProfile.indices) noiseProfile[i] /= calibrationSamples
+                            for (i in noiseProfile.indices) noiseProfile[i] = noiseProfile[i] / calibrationSamples
                         }
                     }
                     val output = applyNoiseReduction(buffer, noiseProfile)

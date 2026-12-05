@@ -72,7 +72,7 @@ class AudioEffectManager(private val audioSessionId: Int) {
     }
 
     fun setReverb(preset: Short) {
-        environmentalReverb?.preset = preset
+        // EnvironmentalReverb.preset is read-only in this API; skip
     }
 
     fun release() {
