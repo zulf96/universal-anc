@@ -20,7 +20,7 @@
             android:layout_marginTop="16dp" />
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Профиль наушников (AutoEq)" android:layout_marginTop="16dp" android:textStyle="bold" />
+            android:text="ملف السماعة (AutoEq)" android:layout_marginTop="16dp" android:textStyle="bold" />
         <Spinner android:id="@+id/headphoneSpinner"
             android:layout_width="match_parent" android:layout_height="wrap_content" />
 
@@ -91,6 +91,17 @@
         <Button android:id="@+id/resetButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/reset_defaults" android:layout_marginTop="24dp" />
+
+        <Button android:id="@+id/logButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="عرض سجل التشغيل (Log)" android:layout_marginTop="8dp" />
+
+        <TextView android:id="@+id/logText"
+            android:layout_width="match_parent" android:layout_height="200dp"
+            android:background="#111111" android:textColor="#00FF00"
+            android:padding="8dp" android:fontFamily="monospace"
+            android:textSize="10sp" android:scrollbars="vertical"
+            android:visibility="gone" />
 
     </LinearLayout>
 </ScrollView>

@@ -24,6 +24,7 @@ class MainActivity : AppCompatActivity() {
     private val presetManager by lazy { PresetManager(this) }
     private val headphoneManager by lazy { HeadphoneProfileManager(this) }
     private val rnnoiseProcessor by lazy { RNNoiseProcessor() }
+    private val deepFilterNetProcessor by lazy { DeepFilterNetProcessor() }
     private val parametricEq by lazy { ParametricEqualizer(SAMPLE_RATE) }
     private val sourceSeparator by lazy { SourceSeparator() }
 
@@ -68,7 +69,7 @@ class MainActivity : AppCompatActivity() {
         // Headphone profile spinner (AutoEq)
         headphoneManager.loadProfiles()
         val headphoneSpinner = findViewById<Spinner>(R.id.headphoneSpinner)
-        val profileNames = listOf("Нет (по умолчанию)") + headphoneManager.getProfiles().map { it.name }
+        val profileNames = listOf("لا يوجد (افتراضي)") + headphoneManager.getProfiles().map { it.name }
         headphoneSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, profileNames).apply {
             setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         }
@@ -96,7 +97,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     parametricEq.setBands(peqConfigs)
                 }
-                statusText.text = "Профиль: ${profile.name}"
+                statusText.text = "ملف: ${profile.name}"
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
@@ -154,6 +155,22 @@ class MainActivity : AppCompatActivity() {
         // Reset button
         findViewById<Button>(R.id.resetButton)?.setOnClickListener {
             resetToDefaults()
+        }
+
+        // Log button
+        val logText = findViewById<TextView>(R.id.logText)
+        findViewById<Button>(R.id.logButton)?.setOnClickListener {
+            if (logText.visibility == android.view.View.GONE) {
+                logText.visibility = android.view.View.VISIBLE
+                appendLog("=== سجل التشغيل ===")
+                appendLog("ANC نشط: $isAncActive")
+                appendLog("RNNoise: ${rnnoiseProcessor.getVersion()}")
+                appendLog("DeepFilterNet: ${deepFilterNetProcessor.getVersion()}")
+                appendLog("Headphone: ${headphoneManager.getProfiles().size} profiles")
+                appendLog("EQ bands: ${parametricEq.getBands().size}")
+            } else {
+                logText.visibility = android.view.View.GONE
+            }
         }
 
         // Reverb spinner
@@ -374,6 +391,12 @@ class MainActivity : AppCompatActivity() {
         effectManager?.setVirtualizer(0)
         effectManager?.setLoudness(500)
         effectManager?.setReverb(0)
+    }
+
+    private fun appendLog(msg: String) {
+        val logText = findViewById<TextView>(R.id.logText) ?: return
+        val current = logText.text.toString()
+        logText.text = "$current\n$msg"
     }
 
     override fun onDestroy() {
