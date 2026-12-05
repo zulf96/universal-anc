@@ -182,9 +182,15 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
+                val stack = android.util.Log.getStackTraceString(e)
                 runOnUiThread {
                     findViewById<TextView>(R.id.statusText)?.text = "خطأ: ${e.message}"
                     findViewById<Switch>(R.id.ancSwitch)?.isChecked = false
+                    androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
+                        .setTitle("خطأ في ANC")
+                        .setMessage(stack)
+                        .setPositiveButton("موافق", null)
+                        .show()
                 }
                 isAncActive = false
             }
