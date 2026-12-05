@@ -23,6 +23,7 @@ class MainActivity : AppCompatActivity() {
     private var effectManager: AudioEffectManager? = null
     private val presetManager by lazy { PresetManager(this) }
     private val headphoneManager by lazy { HeadphoneProfileManager(this) }
+    private val rnnoiseProcessor by lazy { RNNoiseProcessor() }
 
     // DSP parameters
     private var noiseReductionLevel = 0.5f
@@ -199,8 +200,10 @@ class MainActivity : AppCompatActivity() {
                                 for (i in noiseProfile.indices) noiseProfile[i] = noiseProfile[i] / calibrationSamples
                             }
                         }
-                        val output = applyNoiseReduction(buffer, noiseProfile)
-                        val enhanced = applyEnhancements(output)
+                        // Use native RNNoise (C) for noise suppression
+                        val nrLevel = noiseReductionLevel
+                        val denoised = rnnoiseProcessor.process(buffer, nrLevel)
+                        val enhanced = applyEnhancements(denoised)
                         audioTrack?.write(enhanced, 0, enhanced.size)
                     }
                 }
