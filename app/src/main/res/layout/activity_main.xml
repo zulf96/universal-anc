@@ -92,6 +92,11 @@
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/reset_defaults" android:layout_marginTop="24dp" />
 
+        <Switch android:id="@+id/testToneSwitch"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="نغمة اختبار (لتجربة التأثيرات)" android:layout_gravity="center"
+            android:layout_marginTop="8dp" />
+
         <Button android:id="@+id/musicButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="تشغيل ملف موسيقى (تطبيق المعادلة)" android:layout_marginTop="8dp" />

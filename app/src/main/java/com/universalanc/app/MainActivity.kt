@@ -20,6 +20,10 @@ class MainActivity : AppCompatActivity() {
     private var isAntiNoiseMode = true  // true = generate anti-noise (ANC), false = passthrough
     private var mediaPlayer: android.media.MediaPlayer? = null
     private var musicEffectManager: AudioEffectManager? = null
+    private var toneTrack: AudioTrack? = null
+    private var toneThread: Thread? = null
+    private var isToneActive = false
+    private var tonePhase = 0f
     private var audioRecord: AudioRecord? = null
     private var audioTrack: AudioTrack? = null
     private var processingThread: Thread? = null
@@ -158,6 +162,11 @@ class MainActivity : AppCompatActivity() {
         // Reset button
         findViewById<Button>(R.id.resetButton)?.setOnClickListener {
             resetToDefaults()
+        }
+
+        // Test tone switch
+        findViewById<Switch>(R.id.testToneSwitch)?.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) startTestTone() else stopTestTone()
         }
 
         // Music player buttons
@@ -463,6 +472,54 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun startTestTone() {
+        isToneActive = true
+        val bufferSize = AudioTrack.getMinBufferSize(SAMPLE_RATE, CHANNEL_OUT, AUDIO_FORMAT)
+        toneTrack = AudioTrack(
+            AudioManager.STREAM_MUSIC, SAMPLE_RATE, CHANNEL_OUT, AUDIO_FORMAT,
+            maxOf(bufferSize, 480 * 2), AudioTrack.MODE_STREAM
+        )
+        // Attach effects to tone track
+        toneTrack?.let { track ->
+            musicEffectManager?.release()
+            musicEffectManager = AudioEffectManager(track.audioSessionId)
+            musicEffectManager?.applyPreset(currentPreset)
+        }
+        toneTrack?.play()
+        toneThread = Thread {
+            val buf = ShortArray(480)
+            try {
+                while (isToneActive) {
+                    // Generate 440Hz sine wave
+                    for (i in buf.indices) {
+                        buf[i] = (12000f * kotlin.math.sin(2f * kotlin.math.PI.toFloat() * 440f * tonePhase / SAMPLE_RATE)).toInt().toShort()
+                        tonePhase++
+                    }
+                    // Apply all DSP effects
+                    val denoised = rnnoiseProcessor.process(buf, noiseReductionLevel)
+                    val eqApplied = parametricEq.processBuffer(denoised)
+                    val enhanced = applyEnhancements(eqApplied)
+                    toneTrack?.write(enhanced, 0, enhanced.size)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        toneThread?.start()
+        findViewById<TextView>(R.id.statusText)?.text = "نغمة اختبار نشطة — غيّر التأثيرات"
+    }
+
+    private fun stopTestTone() {
+        isToneActive = false
+        toneThread?.join(500)
+        toneTrack?.stop()
+        toneTrack?.release()
+        toneTrack = null
+        musicEffectManager?.release()
+        musicEffectManager = null
+        findViewById<TextView>(R.id.statusText)?.text = "تم إيقاف نغمة الاختبار"
+    }
+
     private fun appendLog(msg: String) {
         val logText = findViewById<TextView>(R.id.logText) ?: return
         val current = logText.text.toString()
@@ -472,5 +529,8 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         stopAnc()
+        stopTestTone()
+        mediaPlayer?.release()
+        mediaPlayer = null
     }
 }
