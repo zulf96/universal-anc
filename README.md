@@ -4,17 +4,39 @@
 
 ## الميزات
 
-- 🎧 **ANC برمجي** — يعمل مع أي سماعة (سلكية/Bluetooth)
-- 🔇 **تقليل الضوضاء** — spectral gating + adaptive filtering (معايرة تلقائية 0.5s)
-- 🎵 **تنقية الموسيقى** — إزالة الضوضاء من الموسيقى
-- 🎚️ **10-полосный эквалайзер** — 10 bands (31Hz–16kHz) مع 10 presets
-- 🔊 **Bass Boost / Treble Boost / Voice Clarity**
-- 🌐 **Virtualizer (3D Sound)** + Loudness Enhancer
-- 🎭 **Reverb** (6 presets: None/Small/Medium/Large Room/Plate/Hall)
-- 💾 **حفظ الإعدادات** — SharedPreferences (تلقائي)
-- 🔔 **Foreground Service** — ANC يعمل في الخلفية مع notification
-- 🎧 **Auto-detect** — كشف تلقائي لاتصال السماعة (سلكية/Bluetooth)
-- 📱 **Android 7.0+** (API 24+)
+### 🎧 ANC & Noise Suppression
+- **ANC برمجي** — يعمل مع أي سماعة (سلكية/Bluetooth)
+- **RNNoise** — RNN-based noise suppression (native C via NDK)
+- **DeepFilterNet** — Deep learning noise suppression (Rust/JNI)
+- **Spectral gating** — adaptive noise profile calibration
+
+### 🎚️ Equalizer & Audio Effects
+- **10-band EQ** — 10 bands (31Hz–16kHz) مع 10 presets
+- **Parametric EQ** — peaking, low/high shelf, HP/LP (AutoEq PEQ)
+- **Bass/Treble/Voice Clarity** boost
+- **Virtualizer (3D Sound)** + Loudness Enhancer
+- **Reverb** (6 presets)
+
+### 🎧 Headphone Profiles (AutoEq)
+- **10 headphone profiles** — Sennheiser, Sony, Apple, Bose, AKG, Moondrop
+- Auto-apply EQ based on selected headphone
+- PEQ settings from AutoEq database
+
+### 🎵 Source Separation (Demucs-inspired)
+- Vocal isolation / removal (karaoke mode)
+- Bass/treble enhancement
+- Mono vocal removal
+
+### 🌐 Web Version
+- WebView + Web Audio API
+- Browser-based ANC
+
+### 💾 Other
+- **حفظ الإعدادات** — SharedPreferences
+- **Foreground Service** — ANC في الخلفية + notification
+- **Auto-detect** — كشف تلقائي لاتصال السماعة
+- **Error dialog** — عرض stack trace عند تعطل
+- **Reset button** — إعادة تعيين للإعدادات الافتراضية
 
 ## Presets (10)
 FLAT, ROCK, POP, JAZZ, CLASSICAL, BASS_BOOST, VOCAL, ELECTRONIC, ACOUSTIC, PODCAST
@@ -43,10 +65,23 @@ FLAT, ROCK, POP, JAZZ, CLASSICAL, BASS_BOOST, VOCAL, ELECTRONIC, ACOUSTIC, PODCA
 ## التقنيات
 
 - Kotlin + Android SDK (API 24-34)
+- NDK (C++) for RNNoise
+- Rust (cargo-ndk) for DeepFilterNet
 - AudioRecord / AudioTrack (real-time DSP)
-- Android AudioEffect: Equalizer, BassBoost, Virtualizer, LoudnessEnhancer, EnvironmentalReverb
-- Adaptive filtering + spectral subtraction
+- Android AudioEffect: Equalizer, BassBoost, Virtualizer, LoudnessEnhancer
+- AutoEq headphone profiles
 - GitHub Actions CI/CD for APK builds
+
+## Phases Completed
+
+- [x] Phase 0: Foundation (ANC + EQ + UI)
+- [x] Phase 1: Headphone Profiles (AutoEq)
+- [x] Phase 2: RNNoise (Native NDK/JNI)
+- [x] Phase 3: Parametric EQ (AutoEq PEQ)
+- [x] Phase 4: DeepFilterNet (Rust/JNI)
+- [x] Phase 5: Source Separation (Demucs)
+- [x] Phase 6: Web Version (WebView + Web Audio)
+- [x] Phase 7: Polish & Release
 
 ## الترخيص
 
