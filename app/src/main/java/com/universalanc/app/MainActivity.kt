@@ -126,11 +126,11 @@ class MainActivity : AppCompatActivity() {
         // SeekBars
         setupSeekBar(R.id.noiseReductionSeek) { v -> noiseReductionLevel = v / 100f; saveSettings() }
         setupSeekBar(R.id.musicCleanupSeek) { v -> musicCleanupLevel = v / 100f; saveSettings() }
-        setupSeekBar(R.id.bassBoostSeek) { v -> bassBoostLevel = v / 100f; effectManager?.setBassBoost((v * 10).coerceAtMost(1000)); saveSettings() }
+        setupSeekBar(R.id.bassBoostSeek) { v -> bassBoostLevel = v / 100f; effectManager?.setBassBoost((v * 10).coerceAtMost(1000)); musicEffectManager?.setBassBoost((v * 10).coerceAtMost(1000)); saveSettings() }
         setupSeekBar(R.id.trebleBoostSeek) { v -> trebleBoostLevel = v / 100f; saveSettings() }
         setupSeekBar(R.id.voiceClaritySeek) { v -> voiceClarityLevel = v / 100f; saveSettings() }
-        setupSeekBar(R.id.virtualizerSeek) { v -> effectManager?.setVirtualizer(v * 10); saveSettings() }
-        setupSeekBar(R.id.loudnessSeek) { v -> effectManager?.setLoudness(v * 10); saveSettings() }
+        setupSeekBar(R.id.virtualizerSeek) { v -> effectManager?.setVirtualizer(v * 10); musicEffectManager?.setVirtualizer(v * 10); saveSettings() }
+        setupSeekBar(R.id.loudnessSeek) { v -> effectManager?.setLoudness(v * 10); musicEffectManager?.setLoudness(v * 10); saveSettings() }
 
         // Preset spinner
         val presetSpinner = findViewById<Spinner>(R.id.presetSpinner)
@@ -143,6 +143,7 @@ class MainActivity : AppCompatActivity() {
                 val preset = AudioEffectManager.Preset.values()[pos]
                 currentPreset = preset
                 effectManager?.applyPreset(preset)
+                musicEffectManager?.applyPreset(preset)
                 presetManager.savePresetName(preset.name)
                 updateEqSliders()
             }
@@ -497,13 +498,22 @@ class MainActivity : AppCompatActivity() {
             musicEffectManager = AudioEffectManager(track.audioSessionId)
             musicEffectManager?.applyPreset(currentPreset)
         }
-        toneTrack?.play()
         val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
         val devices = am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)
+        var a2dpDevice: android.media.AudioDeviceInfo? = null
         devices.forEach { d ->
             android.util.Log.i("UniversalANC", "AUDIO DEVICE: type=${d.type} name=${d.productName} addr=${d.address}")
+            if (d.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) a2dpDevice = d
         }
-        android.util.Log.i("UniversalANC", "TONE started: rate=$SAMPLE_RATE session=${toneTrack?.audioSessionId}")
+        // Force route to Bluetooth A2DP if connected (before play)
+        if (a2dpDevice != null) {
+            val ok = toneTrack?.setPreferredDevice(a2dpDevice)
+            android.util.Log.i("UniversalANC", "ROUTED TO BLUETOOTH A2DP ok=$ok")
+        } else {
+            android.util.Log.i("UniversalANC", "NO A2DP DEVICE - using default")
+        }
+        toneTrack?.play()
+        android.util.Log.i("UniversalANC", "TONE started: rate=$SAMPLE_RATE session=${toneTrack?.audioSessionId} playState=${toneTrack?.playState}")
         toneThread = Thread {
             val buf = ShortArray(480 * 2) // stereo
             try {
