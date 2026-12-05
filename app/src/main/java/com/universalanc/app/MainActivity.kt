@@ -20,6 +20,7 @@ class MainActivity : AppCompatActivity() {
     private var isAntiNoiseMode = true  // true = generate anti-noise (ANC), false = passthrough
     private var mediaPlayer: android.media.MediaPlayer? = null
     private var musicEffectManager: AudioEffectManager? = null
+    private var globalEffectManager: AudioEffectManager? = null
     private var toneTrack: AudioTrack? = null
     private var toneThread: Thread? = null
     private var toneFreq = 880f  // more audible frequency
@@ -61,6 +62,9 @@ class MainActivity : AppCompatActivity() {
         // Defer heavy init off main thread to avoid UI freeze
         Thread {
             headphoneManager.loadProfiles()
+            // Global system-wide audio effect (session 0) - affects YouTube etc.
+            globalEffectManager = AudioEffectManager(0)
+            globalEffectManager?.applyPreset(currentPreset)
             runOnUiThread { setupUI() }
         }.start()
         Thread { restoreSettings() }.start()
@@ -129,13 +133,14 @@ class MainActivity : AppCompatActivity() {
         // SeekBars
         setupSeekBar(R.id.noiseReductionSeek) { v -> noiseReductionLevel = v / 100f; saveSettings() }
         setupSeekBar(R.id.musicCleanupSeek) { v -> musicCleanupLevel = v / 100f; saveSettings() }
-        setupSeekBar(R.id.bassBoostSeek) { v -> bassBoostLevel = v / 100f; effectManager?.setBassBoost((v * 10).coerceAtMost(1000)); musicEffectManager?.setBassBoost((v * 10).coerceAtMost(1000)); saveSettings() }
+        setupSeekBar(R.id.bassBoostSeek) { v -> bassBoostLevel = v / 100f; effectManager?.setBassBoost((v * 10).coerceAtMost(1000)); musicEffectManager?.setBassBoost((v * 10).coerceAtMost(1000)); globalEffectManager?.setBassBoost((v * 10).coerceAtMost(1000)); saveSettings() }
         setupSeekBar(R.id.trebleBoostSeek) { v ->
             trebleBoostLevel = v / 100f
             // Apply to high-frequency EQ bands (8,9)
             val level = (v * 15 / 100).coerceIn(0, 15)
             effectManager?.setBandLevel(8, level); effectManager?.setBandLevel(9, level)
             musicEffectManager?.setBandLevel(8, level); musicEffectManager?.setBandLevel(9, level)
+            globalEffectManager?.setBandLevel(8, level); globalEffectManager?.setBandLevel(9, level)
             saveSettings()
         }
         setupSeekBar(R.id.voiceClaritySeek) { v ->
@@ -145,11 +150,12 @@ class MainActivity : AppCompatActivity() {
             for (b in 4..6) {
                 effectManager?.setBandLevel(b, level)
                 musicEffectManager?.setBandLevel(b, level)
+                globalEffectManager?.setBandLevel(b, level)
             }
             saveSettings()
         }
-        setupSeekBar(R.id.virtualizerSeek) { v -> effectManager?.setVirtualizer(v * 10); musicEffectManager?.setVirtualizer(v * 10); saveSettings() }
-        setupSeekBar(R.id.loudnessSeek) { v -> effectManager?.setLoudness(v * 10); musicEffectManager?.setLoudness(v * 10); saveSettings() }
+        setupSeekBar(R.id.virtualizerSeek) { v -> effectManager?.setVirtualizer(v * 10); musicEffectManager?.setVirtualizer(v * 10); globalEffectManager?.setVirtualizer(v * 10); saveSettings() }
+        setupSeekBar(R.id.loudnessSeek) { v -> effectManager?.setLoudness(v * 10); musicEffectManager?.setLoudness(v * 10); globalEffectManager?.setLoudness(v * 10); saveSettings() }
 
         // Preset spinner
         val presetSpinner = findViewById<Spinner>(R.id.presetSpinner)
@@ -163,6 +169,7 @@ class MainActivity : AppCompatActivity() {
                 currentPreset = preset
                 effectManager?.applyPreset(preset)
                 musicEffectManager?.applyPreset(preset)
+                globalEffectManager?.applyPreset(preset)
                 presetManager.savePresetName(preset.name)
                 updateEqSliders()
             }
