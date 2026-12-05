@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal ANC - Web</title>
+    <style>
+        body { font-family: sans-serif; background: #1a1a2e; color: #fff; padding: 20px; }
+        h1 { color: #6200EE; }
+        .control { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; }
+        input[type=range] { width: 100%; }
+        button { background: #6200EE; color: #fff; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #3700B3; }
+        #status { margin-top: 20px; padding: 10px; background: #16213e; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🎧 Universal ANC - Web Version</h1>
+    <p> ANC عبر المتصفح (Web Audio API)</p>
+
+    <div class="control">
+        <label>تقليل الضوضاء: <span id="nrVal">50</span>%</label>
+        <input type="range" id="noiseReduction" min="0" max="100" value="50">
+    </div>
+
+    <div class="control">
+        <label>تعزيز الباس: <span id="bassVal">0</span>%</label>
+        <input type="range" id="bassBoost" min="0" max="100" value="0">
+    </div>
+
+    <div class="control">
+        <button id="startBtn">▶️ بدء ANC</button>
+        <button id="stopBtn">⏹️ إيقاف</button>
+    </div>
+
+    <div id="status">الحالة: متوقف</div>
+
+    <script>
+        let audioContext = null;
+        let micStream = null;
+        let isRunning = false;
+
+        const nrSlider = document.getElementById('noiseReduction');
+        const bassSlider = document.getElementById('bassBoost');
+        const nrVal = document.getElementById('nrVal');
+        const bassVal = document.getElementById('bassVal');
+        const status = document.getElementById('status');
+
+        nrSlider.oninput = () => nrVal.textContent = nrSlider.value;
+        bassSlider.oninput = () => bassVal.textContent = bassSlider.value;
+
+        document.getElementById('startBtn').onclick = async () => {
+            if (isRunning) return;
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const source = audioContext.createMediaStreamSource(micStream);
+
+                // Noise reduction via DynamicsCompressor
+                const compressor = audioContext.createDynamicsCompressor();
+                compressor.threshold.value = -50;
+                compressor.knee.value = 40;
+                compressor.ratio.value = 12;
+                compressor.attack.value = 0;
+                compressor.release.value = 0.25;
+
+                // Bass boost via BiquadFilter
+                const bassFilter = audioContext.createBiquadFilter();
+                bassFilter.type = 'lowshelf';
+                bassFilter.frequency.value = 200;
+                bassFilter.gain.value = bassSlider.value / 10;
+
+                // Gain
+                const gainNode = audioContext.createGain();
+                gainNode.gain.value = 1.0;
+
+                source.connect(compressor);
+                compressor.connect(bassFilter);
+                bassFilter.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                isRunning = true;
+                status.textContent = 'الحالة: ANC نشط (Web Audio API)';
+            } catch (e) {
+                status.textContent = 'خطأ: ' + e.message;
+            }
+        };
+
+        document.getElementById('stopBtn').onclick = () => {
+            if (micStream) {
+                micStream.getTracks().forEach(t => t.stop());
+                micStream = null;
+            }
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+            isRunning = false;
+            status.textContent = 'الحالة: متوقف';
+        };
+    </script>
+</body>
+</html>
