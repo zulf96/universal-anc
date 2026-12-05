@@ -21,6 +21,7 @@ class MusicPlayerActivity : AppCompatActivity() {
     private var songContainer: LinearLayout? = null
     private var statusText: TextView? = null
     private var titleText: TextView? = null
+    private var nowPlayingText: TextView? = null
     private var handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var updateRunnable: Runnable? = null
 
@@ -42,6 +43,7 @@ class MusicPlayerActivity : AppCompatActivity() {
 
         // Now playing info
         val nowPlaying = TextView(this).apply { text = "لم يتم اختيار أغنية"; textSize = 14f; gravity = android.view.Gravity.CENTER }
+        nowPlayingText = nowPlaying
         layout.addView(nowPlaying)
 
         // Seek bar
@@ -100,11 +102,6 @@ class MusicPlayerActivity : AppCompatActivity() {
             }
         } else {
             statusText?.text = "يتطلب إذن الوصول للملفات"
-        }
-
-        listView.setOnItemClickListener { _, _, position, _ ->
-            currentIndex = position
-            playSong(songs[position], nowPlaying)
         }
 
         playBtn.setOnClickListener {
