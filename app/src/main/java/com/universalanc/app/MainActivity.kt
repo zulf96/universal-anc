@@ -130,8 +130,24 @@ class MainActivity : AppCompatActivity() {
         setupSeekBar(R.id.noiseReductionSeek) { v -> noiseReductionLevel = v / 100f; saveSettings() }
         setupSeekBar(R.id.musicCleanupSeek) { v -> musicCleanupLevel = v / 100f; saveSettings() }
         setupSeekBar(R.id.bassBoostSeek) { v -> bassBoostLevel = v / 100f; effectManager?.setBassBoost((v * 10).coerceAtMost(1000)); musicEffectManager?.setBassBoost((v * 10).coerceAtMost(1000)); saveSettings() }
-        setupSeekBar(R.id.trebleBoostSeek) { v -> trebleBoostLevel = v / 100f; saveSettings() }
-        setupSeekBar(R.id.voiceClaritySeek) { v -> voiceClarityLevel = v / 100f; saveSettings() }
+        setupSeekBar(R.id.trebleBoostSeek) { v ->
+            trebleBoostLevel = v / 100f
+            // Apply to high-frequency EQ bands (8,9)
+            val level = (v * 15 / 100).coerceIn(0, 15)
+            effectManager?.setBandLevel(8, level); effectManager?.setBandLevel(9, level)
+            musicEffectManager?.setBandLevel(8, level); musicEffectManager?.setBandLevel(9, level)
+            saveSettings()
+        }
+        setupSeekBar(R.id.voiceClaritySeek) { v ->
+            voiceClarityLevel = v / 100f
+            // Apply to mid-high EQ bands (4,5,6)
+            val level = (v * 15 / 100).coerceIn(0, 15)
+            for (b in 4..6) {
+                effectManager?.setBandLevel(b, level)
+                musicEffectManager?.setBandLevel(b, level)
+            }
+            saveSettings()
+        }
         setupSeekBar(R.id.virtualizerSeek) { v -> effectManager?.setVirtualizer(v * 10); musicEffectManager?.setVirtualizer(v * 10); saveSettings() }
         setupSeekBar(R.id.loudnessSeek) { v -> effectManager?.setLoudness(v * 10); musicEffectManager?.setLoudness(v * 10); saveSettings() }
 
