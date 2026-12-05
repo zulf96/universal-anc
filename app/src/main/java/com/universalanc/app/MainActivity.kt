@@ -499,6 +499,9 @@ class MainActivity : AppCompatActivity() {
             musicEffectManager?.applyPreset(currentPreset)
         }
         val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+        android.util.Log.i("UniversalANC", "BT A2DP on=${am.isBluetoothA2dpOn} SCO on=${am.isBluetoothScoOn} mode=${am.mode}")
+        try { am.setBluetoothA2dpOn(true) } catch (e: Exception) { android.util.Log.w("UniversalANC", "setBluetoothA2dpOn failed: $e") }
+        android.util.Log.i("UniversalANC", "after set: BT A2DP on=${am.isBluetoothA2dpOn}")
         var a2dpDevice: android.media.AudioDeviceInfo? = null
         for (flag in intArrayOf(android.media.AudioManager.GET_DEVICES_OUTPUTS, android.media.AudioManager.GET_DEVICES_INPUTS, android.media.AudioManager.GET_DEVICES_ALL)) {
             val devices = am.getDevices(flag)
