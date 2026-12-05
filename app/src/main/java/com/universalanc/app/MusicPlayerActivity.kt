@@ -154,7 +154,7 @@ class MusicPlayerActivity : AppCompatActivity() {
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATA
         )
-        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.MIME_TYPE} IN ('audio/mpeg', 'audio/mp3', 'audio/ogg', 'audio/wav', 'audio/flac', 'audio/aac', 'audio/x-ms-wma', 'audio/mp4')"
         contentResolver.query(collection, projection, selection, null, "${MediaStore.Audio.Media.TITLE} ASC")?.use { cursor ->
             val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
@@ -185,84 +185,32 @@ class MusicPlayerActivity : AppCompatActivity() {
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build()
             )
-            // Try multiple approaches for reliable playback
-            var success = false
-            // Approach 1: file path
-            if (song.dataPath.isNotEmpty() && java.io.File(song.dataPath).exists()) {
-                try {
-                    mp.setDataSource(song.dataPath)
-                    success = true
-                    android.util.Log.i("MusicPlayer", "Playing from file path: ${song.dataPath}")
-                } catch (e: Exception) {
-                    android.util.Log.w("MusicPlayer", "file path approach failed: ${e.message}")
+            // Use MediaPlayer.create for reliable playback
+            val mp2 = android.media.MediaPlayer.create(this@MusicPlayerActivity, song.uri)
+            if (mp2 != null) {
+                mp2.setAudioAttributes(
+                    android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                mp2.setOnCompletionListener {
+                    if (isRepeat) playSong(song, nowPlayingText!!)
+                    else playNext(nowPlaying)
                 }
+                mp2.start()
+                mediaPlayer = mp2
+                nowPlaying.text = "${song.title} — ${song.artist}"
+                statusText?.text = "تشغيل: ${song.title}"
+                android.util.Log.i("MusicPlayer", "Playback started via MediaPlayer.create, duration=${mp2.duration}")
+                return
             }
-            // Approach 2: file descriptor
-            if (!success) {
-                try {
-                    val fd = contentResolver.openFileDescriptor(song.uri, "r")
-                    if (fd != null) {
-                        mp.setDataSource(fd.fileDescriptor)
-                        fd.close()
-                        success = true
-                    }
-                } catch (e: Exception) {
-                    android.util.Log.w("MusicPlayer", "fd approach failed: ${e.message}")
-                }
-            }
-            if (!success) {
-                try {
-                    mp.setDataSource(this@MusicPlayerActivity, song.uri)
-                    success = true
-                } catch (e: Exception) {
-                    android.util.Log.w("MusicPlayer", "uri approach failed: ${e.message}")
-                }
-            }
-            if (!success) {
-                // Last resort: copy to temp file
-                val input = contentResolver.openInputStream(song.uri)
-                if (input != null) {
-                    val tempFile = java.io.File(cacheDir, "temp_audio.mp3")
-                    tempFile.outputStream().use { out -> input.copyTo(out) }
-                    input.close()
-                    mp.setDataSource(tempFile.absolutePath)
-                    success = true
-                }
-            }
-            if (!success) throw java.io.IOException("All playback methods failed")
-            mp.prepare()
-            mp.start()
-            mp.setOnCompletionListener {
-                if (isRepeat) playSong(song, nowPlayingText!!)
-                else playNext(nowPlaying)
-            }
-            mediaPlayer = mp
-            nowPlaying.text = "${song.title} — ${song.artist}"
-            statusText?.text = "تشغيل: ${song.title}"
-            android.util.Log.i("MusicPlayer", "Playback started, duration=${mp.duration}, isPlaying=${mp.isPlaying}")
-            // Find time labels
-            val timeViews = mutableListOf<TextView>()
-            // Start progress update with first two TextViews that show time
-            handler.post(object : Runnable {
-                override fun run() {
-                    mp.let {
-                        if (it.isPlaying) {
-                            val pos = it.currentPosition
-                            val dur = it.duration
-                            if (dur > 0) {
-                                seekBar?.progress = pos * 1000 / dur
-                            }
-                        }
-                    }
-                    handler.postDelayed(this, 500)
-                }
-            })
+            throw java.io.IOException("MediaPlayer.create returned null")
         } catch (e: Exception) {
             statusText?.text = "خطأ في التشغيل: ${e.message}"
             android.util.Log.e("MusicPlayer", "playSong failed", e)
         }
     }
-
     private fun playNext(nowPlaying: TextView) {
         if (songs.isEmpty()) return
         currentIndex = if (isShuffle) Random().nextInt(songs.size) else (currentIndex + 1) % songs.size
