@@ -19,6 +19,11 @@
             android:text="@string/anc_toggle" android:layout_gravity="center"
             android:layout_marginTop="16dp" />
 
+        <Switch android:id="@+id/enhanceSwitch"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="تعزيز الصوت (EQ/باس/صوت ثلاثي الأبعاد)" android:layout_gravity="center"
+            android:layout_marginTop="8dp" />
+
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="ملف السماعة (AutoEq)" android:layout_marginTop="16dp" android:textStyle="bold" />
         <Spinner android:id="@+id/headphoneSpinner"

@@ -130,6 +130,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Audio enhancement toggle (system-wide EQ/effects) — independent of ANC
+        val enhanceSwitch = findViewById<Switch>(R.id.enhanceSwitch)
+        enhanceSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                globalEffectManager = globalEffectManager ?: AudioEffectManager(0)
+                globalEffectManager?.applyPreset(currentPreset)
+                statusText.text = "تعزيز الصوت نشط"
+            } else {
+                globalEffectManager?.release()
+                globalEffectManager = null
+                statusText.text = "تعزيز الصوت متوقف"
+            }
+        }
+
         // SeekBars
         setupSeekBar(R.id.noiseReductionSeek) { v -> noiseReductionLevel = v / 100f; saveSettings() }
         setupSeekBar(R.id.musicCleanupSeek) { v -> musicCleanupLevel = v / 100f; saveSettings() }
