@@ -45,7 +45,13 @@ class AudioEffectManager(private val audioSessionId: Int) {
         preset.levels.forEachIndexed { i, level ->
             if (i < eqLevels.size) {
                 eqLevels[i] = level.toShort()
-                equalizer?.setBandLevel(i.toShort(), (level * 100).toShort())
+                try {
+                    val band = i.toShort()
+                    val clamped = (level * 100).coerceIn(-1500, 1500).toShort()
+                    equalizer?.setBandLevel(band, clamped)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
         }
     }
@@ -53,7 +59,11 @@ class AudioEffectManager(private val audioSessionId: Int) {
     fun setBandLevel(band: Int, level: Int) { // level: -15..15
         if (band in eqLevels.indices) {
             eqLevels[band] = level.toShort()
-            equalizer?.setBandLevel(band.toShort(), (level * 100).toShort())
+            try {
+                equalizer?.setBandLevel(band.toShort(), (level * 100).coerceIn(-1500, 1500).toShort())
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 
