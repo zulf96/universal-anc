@@ -95,7 +95,7 @@ class MusicPlayerActivity : AppCompatActivity() {
                     setPadding(16, 16, 16, 16)
                     setOnClickListener {
                         currentIndex = index
-                        playSong(song, nowPlaying)
+                        playSong(song, nowPlayingText!!)
                     }
                 }
                 songContainer.addView(tv)
@@ -216,7 +216,7 @@ class MusicPlayerActivity : AppCompatActivity() {
             mp.prepare()
             mp.start()
             mp.setOnCompletionListener {
-                if (isRepeat) playSong(song, nowPlaying)
+                if (isRepeat) playSong(song, nowPlayingText!!)
                 else playNext(nowPlaying)
             }
             mediaPlayer = mp
@@ -270,7 +270,6 @@ class MusicPlayerActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 100 && grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             songs = loadSongs()
-            songs = loadSongs()
             songContainer?.removeAllViews()
             songs.forEachIndexed { index, song ->
                 val tv = TextView(this).apply {
@@ -279,7 +278,7 @@ class MusicPlayerActivity : AppCompatActivity() {
                     setPadding(16, 16, 16, 16)
                     setOnClickListener {
                         currentIndex = index
-                        playSong(song, nowPlaying)
+                        playSong(song, nowPlayingText!!)
                     }
                 }
                 songContainer?.addView(tv)
