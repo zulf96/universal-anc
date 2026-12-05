@@ -111,6 +111,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Reset button
+        findViewById<Button>(R.id.resetButton)?.setOnClickListener {
+            resetToDefaults()
+        }
+
         // Reverb spinner
         val reverbSpinner = findViewById<Spinner>(R.id.reverbSpinner)
         val reverbPresets = arrayOf("None", "Small Room", "Medium Room", "Large Room", "Plate", "Hall")
@@ -151,28 +156,37 @@ class MainActivity : AppCompatActivity() {
         audioTrack?.play()
 
         processingThread = Thread {
-            val buffer = ShortArray(BUFFER_SIZE)
-            val noiseProfile = FloatArray(BUFFER_SIZE / 2 + 1)
-            var calibrated = false
-            var calibrationSamples = 0
+            try {
+                val buffer = ShortArray(BUFFER_SIZE)
+                val noiseProfile = FloatArray(BUFFER_SIZE / 2 + 1)
+                var calibrated = false
+                var calibrationSamples = 0
 
-            while (isAncActive) {
-                val read = audioRecord?.read(buffer, 0, BUFFER_SIZE) ?: 0
-                if (read > 0) {
-                    if (!calibrated) {
-                        for (i in buffer.indices) {
-                            noiseProfile[i % noiseProfile.size] += abs(buffer[i].toFloat())
+                while (isAncActive) {
+                    val read = audioRecord?.read(buffer, 0, BUFFER_SIZE) ?: 0
+                    if (read > 0) {
+                        if (!calibrated) {
+                            for (i in buffer.indices) {
+                                noiseProfile[i % noiseProfile.size] += abs(buffer[i].toFloat())
+                            }
+                            calibrationSamples++
+                            if (calibrationSamples > (SAMPLE_RATE / BUFFER_SIZE * 0.5).toInt()) {
+                                calibrated = true
+                                for (i in noiseProfile.indices) noiseProfile[i] = noiseProfile[i] / calibrationSamples
+                            }
                         }
-                        calibrationSamples++
-                        if (calibrationSamples > (SAMPLE_RATE / BUFFER_SIZE * 0.5).toInt()) {
-                            calibrated = true
-                            for (i in noiseProfile.indices) noiseProfile[i] = noiseProfile[i] / calibrationSamples
-                        }
+                        val output = applyNoiseReduction(buffer, noiseProfile)
+                        val enhanced = applyEnhancements(output)
+                        audioTrack?.write(enhanced, 0, enhanced.size)
                     }
-                    val output = applyNoiseReduction(buffer, noiseProfile)
-                    val enhanced = applyEnhancements(output)
-                    audioTrack?.write(enhanced, 0, enhanced.size)
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                runOnUiThread {
+                    findViewById<TextView>(R.id.statusText)?.text = "خطأ: ${e.message}"
+                    findViewById<Switch>(R.id.ancSwitch)?.isChecked = false
+                }
+                isAncActive = false
             }
         }
         processingThread?.start()
@@ -274,6 +288,43 @@ class MainActivity : AppCompatActivity() {
                 findViewById<SeekBar>(seekId)?.progress = effectManager?.getBandLevel(i)?.plus(15) ?: 15
             }
         }
+    }
+
+    private fun resetToDefaults() {
+        noiseReductionLevel = 0.5f
+        musicCleanupLevel = 0.3f
+        bassBoostLevel = 0f
+        trebleBoostLevel = 0f
+        voiceClarityLevel = 0.5f
+        currentPreset = AudioEffectManager.Preset.FLAT
+
+        findViewById<SeekBar>(R.id.noiseReductionSeek)?.progress = 50
+        findViewById<SeekBar>(R.id.musicCleanupSeek)?.progress = 30
+        findViewById<SeekBar>(R.id.bassBoostSeek)?.progress = 0
+        findViewById<SeekBar>(R.id.trebleBoostSeek)?.progress = 0
+        findViewById<SeekBar>(R.id.voiceClaritySeek)?.progress = 50
+        findViewById<SeekBar>(R.id.virtualizerSeek)?.progress = 0
+        findViewById<SeekBar>(R.id.loudnessSeek)?.progress = 50
+        for (i in 0 until 10) {
+            val seekId = resources.getIdentifier("eqBand$i", "id", packageName)
+            if (seekId != 0) findViewById<SeekBar>(seekId)?.progress = 15
+        }
+        findViewById<Spinner>(R.id.presetSpinner)?.setSelection(0)
+        findViewById<Spinner>(R.id.reverbSpinner)?.setSelection(0)
+
+        presetManager.saveFloat("noise_reduction", noiseReductionLevel)
+        presetManager.saveFloat("music_cleanup", musicCleanupLevel)
+        presetManager.saveFloat("bass_boost", bassBoostLevel)
+        presetManager.saveFloat("treble_boost", trebleBoostLevel)
+        presetManager.saveFloat("voice_clarity", voiceClarityLevel)
+        presetManager.savePresetName("FLAT")
+        presetManager.saveEqBands(IntArray(10) { 0 })
+
+        effectManager?.applyPreset(currentPreset)
+        effectManager?.setBassBoost(0)
+        effectManager?.setVirtualizer(0)
+        effectManager?.setLoudness(500)
+        effectManager?.setReverb(0)
     }
 
     override fun onDestroy() {

@@ -4,8 +4,14 @@
     <string name="noise_reduction">تقليل الضوضاء</string>
     <string name="music_cleanup">تنقية الموسيقى</string>
     <string name="bass_boost">تعزيز الباس</string>
-    <string name="treble_boost">تعزيز высоких</string>
+    <string name="treble_boost">تعزيز высоких الترددات</string>
     <string name="voice_clarity">وضوح الصوت</string>
     <string name="status_active">ANC نشط</string>
     <string name="status_inactive">ANC متوقف</string>
+    <string name="reset_defaults">إعادة تعيين للإعدادات الافتراضية</string>
+    <string name="virtualizer">صوت ثلاثي الأبعاد (Virtualizer)</string>
+    <string name="loudness">تعزيز громкости</string>
+    <string name="eq_title">معادل 10 bands</string>
+    <string name="reverb">صدى (Reverb)</string>
+    <string name="preset_label">الإعداد المسبق (Preset)</string>
 </resources>
