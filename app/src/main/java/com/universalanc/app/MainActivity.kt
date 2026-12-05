@@ -322,6 +322,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<SeekBar>(R.id.bassBoostSeek)?.progress = (bassBoostLevel * 100).toInt()
         findViewById<SeekBar>(R.id.trebleBoostSeek)?.progress = (trebleBoostLevel * 100).toInt()
         findViewById<SeekBar>(R.id.voiceClaritySeek)?.progress = (voiceClarityLevel * 100).toInt()
+        findViewById<SeekBar>(R.id.virtualizerSeek)?.progress = presetManager.getInt("virtualizer", 0)
+        findViewById<SeekBar>(R.id.loudnessSeek)?.progress = presetManager.getInt("loudness", 50)
 
         val presetName = presetManager.getPresetName()
         val presetIndex = AudioEffectManager.Preset.values().indexOfFirst { it.name == presetName }
@@ -341,6 +343,10 @@ class MainActivity : AppCompatActivity() {
         presetManager.saveFloat("bass_boost", bassBoostLevel)
         presetManager.saveFloat("treble_boost", trebleBoostLevel)
         presetManager.saveFloat("voice_clarity", voiceClarityLevel)
+        val virtualizer = findViewById<SeekBar>(R.id.virtualizerSeek)?.progress ?: 0
+        val loudness = findViewById<SeekBar>(R.id.loudnessSeek)?.progress ?: 50
+        presetManager.saveInt("virtualizer", virtualizer)
+        presetManager.saveInt("loudness", loudness)
     }
 
     private fun saveEqSettings() {
