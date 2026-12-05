@@ -8,6 +8,7 @@ import android.media.AudioRecord
 import android.media.AudioTrack
 import android.media.MediaRecorder
 import android.os.Bundle
+import android.content.Intent
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -132,6 +133,9 @@ class MainActivity : AppCompatActivity() {
 
         // Audio enhancement toggle (system-wide EQ/effects) — independent of ANC
         val enhanceSwitch = findViewById<Switch>(R.id.enhanceSwitch)
+        findViewById<android.widget.Button>(R.id.musicLibraryBtn)?.setOnClickListener {
+            startActivity(Intent(this, MusicPlayerActivity::class.java))
+        }
         enhanceSwitch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 globalEffectManager = globalEffectManager ?: AudioEffectManager(0)

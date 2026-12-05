@@ -24,6 +24,10 @@
             android:text="تعزيز الصوت (EQ/باس/صوت ثلاثي الأبعاد)" android:layout_gravity="center"
             android:layout_marginTop="8dp" />
 
+        <Button android:id="@+id/musicLibraryBtn"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="مكتبة الموسيقى (تشغيل + تعديل)" android:layout_marginTop="16dp" />
+
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="ملف السماعة (AutoEq)" android:layout_marginTop="16dp" android:textStyle="bold" />
         <Spinner android:id="@+id/headphoneSpinner"
