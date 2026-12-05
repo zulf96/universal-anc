@@ -13,6 +13,8 @@ class RNNoiseProcessor {
     }
 
     external fun nativeVersion(): String
+    external fun initNative()
+    external fun releaseNative()
     external fun processAudio(input: ShortArray, output: ShortArray, length: Int, noiseReductionLevel: Float)
 
     fun getVersion(): String {

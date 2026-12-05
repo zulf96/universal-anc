@@ -37,11 +37,11 @@ class MainActivity : AppCompatActivity() {
     private var currentPreset = AudioEffectManager.Preset.FLAT
 
     companion object {
-        const val SAMPLE_RATE = 44100
+        const val SAMPLE_RATE = 48000
         const val CHANNEL_IN = AudioFormat.CHANNEL_IN_MONO
         const val CHANNEL_OUT = AudioFormat.CHANNEL_OUT_MONO
         const val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
-        const val BUFFER_SIZE = 1024
+        const val BUFFER_SIZE = 480
         const val REQUEST_RECORD_AUDIO = 100
     }
 
@@ -209,6 +209,9 @@ class MainActivity : AppCompatActivity() {
             effectManager?.applyPreset(currentPreset)
         }
 
+        // Initialize real RNNoise
+        rnnoiseProcessor.initNative()
+
         audioRecord?.startRecording()
         audioTrack?.play()
 
@@ -301,6 +304,7 @@ class MainActivity : AppCompatActivity() {
         audioTrack?.stop()
         audioTrack?.release()
         effectManager?.release()
+        rnnoiseProcessor.releaseNative()
         audioRecord = null
         audioTrack = null
         effectManager = null
