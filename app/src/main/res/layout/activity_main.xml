@@ -1,136 +1,252 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/neutral_7">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="24dp">
 
-        <TextView android:id="@+id/statusText"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/status_inactive" android:textSize="18sp"
-            android:layout_gravity="center" />
+        <!-- Header -->
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/status_inactive"
+            android:textSize="24sp"
+            android:textColor="@color/neutral_95"
+            android:fontFamily="monospace"
+            android:layout_gravity="center"
+            android:layout_marginBottom="32dp" />
 
-        <Switch android:id="@+id/ancSwitch"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/anc_toggle" android:layout_gravity="center"
-            android:layout_marginTop="16dp" />
+        <!-- ANC Toggle -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
 
-        <Switch android:id="@+id/enhanceSwitch"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="تعزيز الصوت (EQ/باس/صوت ثلاثي الأبعاد)" android:layout_gravity="center"
-            android:layout_marginTop="8dp" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="ANC"
+                android:textSize="18sp"
+                android:textColor="@color/neutral_95"
+                android:fontFamily="monospace" />
 
-        <Button android:id="@+id/musicLibraryBtn"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="مكتبة الموسيقى (تشغيل + تعديل)" android:layout_marginTop="16dp" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="ملف السماعة (AutoEq)" android:layout_marginTop="16dp" android:textStyle="bold" />
-        <Spinner android:id="@+id/headphoneSpinner"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/preset_label" android:layout_marginTop="24dp" android:textStyle="bold" />
-        <Spinner android:id="@+id/presetSpinner"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/noise_reduction" android:layout_marginTop="16dp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تقليل الضوضاء المحيطة (ANC)" android:textSize="10sp" android:textColor="#888888" />
-        <SeekBar android:id="@+id/noiseReductionSeek" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:max="100" android:progress="50" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/music_cleanup" android:layout_marginTop="8dp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تنقية الموسيقى من التشويش" android:textSize="10sp" android:textColor="#888888" />
-        <SeekBar android:id="@+id/musicCleanupSeek" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:max="100" android:progress="30" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/bass_boost" android:layout_marginTop="8dp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تعزيز الترددات المنخفضة (Bass)" android:textSize="10sp" android:textColor="#888888" />
-        <SeekBar android:id="@+id/bassBoostSeek" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:max="100" android:progress="0" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/treble_boost" android:layout_marginTop="8dp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تعزيز الترددات العالية (Treble)" android:textSize="10sp" android:textColor="#888888" />
-        <SeekBar android:id="@+id/trebleBoostSeek" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:max="100" android:progress="0" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/voice_clarity" android:layout_marginTop="8dp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="وضوح الصوت (Vocal clarity)" android:textSize="10sp" android:textColor="#888888" />
-        <SeekBar android:id="@+id/voiceClaritySeek" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:max="100" android:progress="50" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/virtualizer" android:layout_marginTop="8dp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="صوت ثلاثي الأبعاد (3D surround)" android:textSize="10sp" android:textColor="#888888" />
-        <SeekBar android:id="@+id/virtualizerSeek" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:max="100" android:progress="0" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/loudness" android:layout_marginTop="8dp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تعزيز مستوى الصوت (Loudness)" android:textSize="10sp" android:textColor="#888888" />
-        <SeekBar android:id="@+id/loudnessSeek" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:max="100" android:progress="50" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/eq_title" android:layout_marginTop="16dp" android:textStyle="bold" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <SeekBar android:id="@+id/eqBand0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="30" android:progress="15" />
-            <SeekBar android:id="@+id/eqBand1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="30" android:progress="15" />
-            <SeekBar android:id="@+id/eqBand2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="30" android:progress="15" />
-            <SeekBar android:id="@+id/eqBand3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="30" android:progress="15" />
-            <SeekBar android:id="@+id/eqBand4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="30" android:progress="15" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <SeekBar android:id="@+id/eqBand5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="30" android:progress="15" />
-            <SeekBar android:id="@+id/eqBand6" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="30" android:progress="15" />
-            <SeekBar android:id="@+id/eqBand7" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="30" android:progress="15" />
-            <SeekBar android:id="@+id/eqBand8" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="30" android:progress="15" />
-            <SeekBar android:id="@+id/eqBand9" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="30" android:progress="15" />
+            <Switch
+                android:id="@+id/ancSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:trackTint="@color/neutral_40"
+                android:thumbTint="@color/accent_red" />
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/reverb" android:layout_marginTop="16dp" />
-        <Spinner android:id="@+id/reverbSpinner"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="إلغاء الضوضاء (Active Noise Cancellation)"
+            android:textSize="12sp"
+            android:textColor="@color/neutral_70"
+            android:layout_marginBottom="24dp" />
 
-        <Button android:id="@+id/resetButton"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/reset_defaults" android:layout_marginTop="24dp" />
+        <!-- Enhance Toggle -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
 
-        <Switch android:id="@+id/testToneSwitch"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="نغمة اختبار (لتجربة التأثيرات)" android:layout_gravity="center"
-            android:layout_marginTop="8dp" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="ENHANCE"
+                android:textSize="18sp"
+                android:textColor="@color/neutral_95"
+                android:fontFamily="monospace" />
 
-        <Button android:id="@+id/musicButton"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="تشغيل ملف موسيقى (تطبيق المعادلة)" android:layout_marginTop="8dp" />
+            <Switch
+                android:id="@+id/enhanceSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:trackTint="@color/neutral_40"
+                android:thumbTint="@color/accent_yellow" />
+        </LinearLayout>
 
-        <Button android:id="@+id/stopMusicButton"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="إيقاف الموسيقى" android:layout_marginTop="8dp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="تعزيز الصوت (EQ/باس/صوت ثلاثي الأبعاد)"
+            android:textSize="12sp"
+            android:textColor="@color/neutral_70"
+            android:layout_marginBottom="32dp" />
 
-        <Button android:id="@+id/logButton"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="عرض سجل التشغيل (Log)" android:layout_marginTop="8dp" />
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/neutral_23"
+            android:layout_marginBottom="24dp" />
 
-        <TextView android:id="@+id/logText"
-            android:layout_width="match_parent" android:layout_height="200dp"
-            android:background="#111111" android:textColor="#00FF00"
-            android:padding="8dp" android:fontFamily="monospace"
-            android:textSize="10sp" android:scrollbars="vertical"
-            android:visibility="gone" />
+        <!-- Music Library Button -->
+        <Button
+            android:id="@+id/musicLibraryBtn"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="مكتبة الموسيقى"
+            android:textColor="@color/neutral_95"
+            android:backgroundTint="@color/neutral_15"
+            android:fontFamily="monospace"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Headphone Profile -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ملف السماعة"
+            android:textSize="14sp"
+            android:textColor="@color/neutral_95"
+            android:layout_marginBottom="8dp" />
+
+        <Spinner
+            android:id="@+id/headphoneProfileSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@color/neutral_15"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Preset -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="الإعداد المسبق"
+            android:textSize="14sp"
+            android:textColor="@color/neutral_95"
+            android:layout_marginBottom="8dp" />
+
+        <Spinner
+            android:id="@+id/presetSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@color/neutral_15"
+            android:layout_marginBottom="24dp" />
+
+        <!-- EQ Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="المعادل (Equalizer)"
+            android:textSize="16sp"
+            android:textColor="@color/accent_red"
+            android:fontFamily="monospace"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Bass -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="BASS"
+            android:textSize="12sp"
+            android:textColor="@color/neutral_70"
+            android:layout_marginBottom="4dp" />
+        <SeekBar
+            android:id="@+id/bassBoostSeek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="50"
+            android:progressTint="@color/accent_red"
+            android:thumbTint="@color/accent_red"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Treble -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="TREBLE"
+            android:textSize="12sp"
+            android:textColor="@color/neutral_70"
+            android:layout_marginBottom="4dp" />
+        <SeekBar
+            android:id="@+id/trebleBoostSeek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="50"
+            android:progressTint="@color/accent_yellow"
+            android:thumbTint="@color/accent_yellow"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Voice -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="VOICE"
+            android:textSize="12sp"
+            android:textColor="@color/neutral_70"
+            android:layout_marginBottom="4dp" />
+        <SeekBar
+            android:id="@+id/voiceClaritySeek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="50"
+            android:progressTint="@color/accent_green"
+            android:thumbTint="@color/accent_green"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Virtualizer -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="3D SURROUND"
+            android:textSize="12sp"
+            android:textColor="@color/neutral_70"
+            android:layout_marginBottom="4dp" />
+        <SeekBar
+            android:id="@+id/virtualizerSeek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="@color/accent_blue"
+            android:thumbTint="@color/accent_blue"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Loudness -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="LOUDNESS"
+            android:textSize="12sp"
+            android:textColor="@color/neutral_70"
+            android:layout_marginBottom="4dp" />
+        <SeekBar
+            android:id="@+id/loudnessSeek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="@color/neutral_80"
+            android:thumbTint="@color/neutral_80"
+            android:layout_marginBottom="32dp" />
+
+        <!-- Test Tone Button -->
+        <Button
+            android:id="@+id/testToneBtn"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="اختبار الصوت (1000Hz)"
+            android:textColor="@color/neutral_0"
+            android:backgroundTint="@color/accent_yellow"
+            android:fontFamily="monospace" />
 
     </LinearLayout>
 </ScrollView>
