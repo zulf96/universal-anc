@@ -151,27 +151,36 @@ class MusicPlayerActivity : AppCompatActivity() {
 
     private fun playSong(song: Song, nowPlaying: TextView) {
         mediaPlayer?.release()
-        mediaPlayer = MediaPlayer().apply {
-            setAudioAttributes(
+        mediaPlayer = null
+        try {
+            val mp = MediaPlayer()
+            mp.setAudioAttributes(
                 android.media.AudioAttributes.Builder()
                     .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build()
             )
-            setDataSource(this@MusicPlayerActivity, song.uri)
-            prepare()
-            start()
-            setOnCompletionListener {
+            // Use file descriptor for more reliable playback
+            val fd = contentResolver.openFileDescriptor(song.uri, "r")
+            if (fd != null) {
+                mp.setDataSource(fd.fileDescriptor)
+                fd.close()
+            } else {
+                mp.setDataSource(this@MusicPlayerActivity, song.uri)
+            }
+            mp.prepare()
+            mp.start()
+            mp.setOnCompletionListener {
                 if (isRepeat) playSong(song, nowPlaying)
                 else playNext(nowPlaying)
             }
+            mediaPlayer = mp
+            nowPlaying.text = "${song.title} — ${song.artist}"
+            statusText?.text = "تشغيل: ${song.title}"
+        } catch (e: Exception) {
+            statusText?.text = "خطأ في التشغيل: ${e.message}"
+            android.util.Log.e("MusicPlayer", "playSong failed", e)
         }
-        nowPlaying.text = "${song.title} — ${song.artist}"
-        statusText?.text = "تشغيل: ${song.title}"
-        startProgressUpdate(
-            findViewById<TextView>(android.R.id.text1) ?: nowPlaying,
-            findViewById<TextView>(android.R.id.text2) ?: nowPlaying
-        )
     }
 
     private fun playNext(nowPlaying: TextView) {
