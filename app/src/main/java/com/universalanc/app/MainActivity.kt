@@ -503,7 +503,7 @@ class MainActivity : AppCompatActivity() {
         devices.forEach { d ->
             android.util.Log.i("UniversalANC", "AUDIO DEVICE: type=${d.type} name=${d.productName} addr=${d.address}")
         }
-        android.util.Log.i("UniversalANC", "TONE started: rate=$SAMPLE_RATE buffer=${toneTrack?.bufferSizeInBytes} session=${toneTrack?.audioSessionId}")
+        android.util.Log.i("UniversalANC", "TONE started: rate=$SAMPLE_RATE session=${toneTrack?.audioSessionId}")
         toneThread = Thread {
             val buf = ShortArray(480 * 2) // stereo
             try {
