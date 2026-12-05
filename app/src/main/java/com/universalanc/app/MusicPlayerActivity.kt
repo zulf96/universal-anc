@@ -82,6 +82,7 @@ class MusicPlayerActivity : AppCompatActivity() {
 
         if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             songs = loadSongs()
+            android.util.Log.i("MusicPlayer", "Loaded ${songs.size} songs")
             val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_2, android.R.id.text1, songs.map { it.title })
             listView.adapter = adapter
         } else {
