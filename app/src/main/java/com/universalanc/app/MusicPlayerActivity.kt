@@ -76,7 +76,7 @@ class MusicPlayerActivity : AppCompatActivity() {
         // Song list
         val listView = ListView(this)
         songListView = listView
-        layout.addView(listView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        layout.addView(listView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
 
         setContentView(layout)
 
