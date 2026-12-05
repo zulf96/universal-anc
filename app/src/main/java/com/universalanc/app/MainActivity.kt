@@ -24,6 +24,7 @@ class MainActivity : AppCompatActivity() {
     private val presetManager by lazy { PresetManager(this) }
     private val headphoneManager by lazy { HeadphoneProfileManager(this) }
     private val rnnoiseProcessor by lazy { RNNoiseProcessor() }
+    private val parametricEq by lazy { ParametricEqualizer(SAMPLE_RATE) }
 
     // DSP parameters
     private var noiseReductionLevel = 0.5f
@@ -81,6 +82,19 @@ class MainActivity : AppCompatActivity() {
                     if (seekId != 0) findViewById<SeekBar>(seekId)?.progress = level + 15
                 }
                 presetManager.saveEqBands(profile.eqBands10)
+
+                // Apply Parametric EQ from profile (AutoEq PEQ)
+                if (profile.peqBands.isNotEmpty()) {
+                    val peqConfigs = profile.peqBands.map { peq ->
+                        ParametricEqualizer.PeqBandConfig(
+                            type = peq.type,
+                            fc = peq.fc,
+                            q = peq.q,
+                            gain = peq.gain
+                        )
+                    }
+                    parametricEq.setBands(peqConfigs)
+                }
                 statusText.text = "Профиль: ${profile.name}"
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -203,7 +217,8 @@ class MainActivity : AppCompatActivity() {
                         // Use native RNNoise (C) for noise suppression
                         val nrLevel = noiseReductionLevel
                         val denoised = rnnoiseProcessor.process(buffer, nrLevel)
-                        val enhanced = applyEnhancements(denoised)
+                        val eqApplied = parametricEq.processBuffer(denoised)
+                        val enhanced = applyEnhancements(eqApplied)
                         audioTrack?.write(enhanced, 0, enhanced.size)
                     }
                 }
