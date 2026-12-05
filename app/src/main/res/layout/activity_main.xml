@@ -92,6 +92,14 @@
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/reset_defaults" android:layout_marginTop="24dp" />
 
+        <Button android:id="@+id/musicButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="تشغيل ملف موسيقى (تطبيق المعادلة)" android:layout_marginTop="8dp" />
+
+        <Button android:id="@+id/stopMusicButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="إيقاف الموسيقى" android:layout_marginTop="8dp" />
+
         <Button android:id="@+id/logButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="عرض سجل التشغيل (Log)" android:layout_marginTop="8dp" />

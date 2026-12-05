@@ -17,6 +17,9 @@ import kotlin.math.*
 class MainActivity : AppCompatActivity() {
 
     private var isAncActive = false
+    private var isAntiNoiseMode = true  // true = generate anti-noise (ANC), false = passthrough
+    private var mediaPlayer: android.media.MediaPlayer? = null
+    private var musicEffectManager: AudioEffectManager? = null
     private var audioRecord: AudioRecord? = null
     private var audioTrack: AudioTrack? = null
     private var processingThread: Thread? = null
@@ -157,6 +160,22 @@ class MainActivity : AppCompatActivity() {
             resetToDefaults()
         }
 
+        // Music player buttons
+        findViewById<Button>(R.id.musicButton)?.setOnClickListener {
+            val intent = android.content.Intent(android.content.Intent.ACTION_GET_CONTENT).apply {
+                type = "audio/*"
+            }
+            startActivityForResult(intent, 200)
+        }
+        findViewById<Button>(R.id.stopMusicButton)?.setOnClickListener {
+            mediaPlayer?.stop()
+            mediaPlayer?.release()
+            mediaPlayer = null
+            musicEffectManager?.release()
+            musicEffectManager = null
+            findViewById<TextView>(R.id.statusText)?.text = "تم إيقاف الموسيقى"
+        }
+
         // Log button
         val logText = findViewById<TextView>(R.id.logText)
         findViewById<Button>(R.id.logButton)?.setOnClickListener {
@@ -235,12 +254,21 @@ class MainActivity : AppCompatActivity() {
                                 for (i in noiseProfile.indices) noiseProfile[i] = noiseProfile[i] / calibrationSamples
                             }
                         }
-                        // Use native RNNoise (C) for noise suppression
-                        val nrLevel = noiseReductionLevel
-                        val denoised = rnnoiseProcessor.process(buffer, nrLevel)
-                        val eqApplied = parametricEq.processBuffer(denoised)
-                        val enhanced = applyEnhancements(eqApplied)
-                        audioTrack?.write(enhanced, 0, enhanced.size)
+                        // ANC mode: generate anti-noise (inverted phase) to cancel ambient sound
+                        if (isAntiNoiseMode) {
+                            val antiNoise = ShortArray(buffer.size)
+                            for (i in buffer.indices) {
+                                antiNoise[i] = (-buffer[i].toInt()).coerceIn(-32768, 32767).toShort()
+                            }
+                            audioTrack?.write(antiNoise, 0, antiNoise.size)
+                        } else {
+                            // Passthrough with processing
+                            val nrLevel = noiseReductionLevel
+                            val denoised = rnnoiseProcessor.process(buffer, nrLevel)
+                            val eqApplied = parametricEq.processBuffer(denoised)
+                            val enhanced = applyEnhancements(eqApplied)
+                            audioTrack?.write(enhanced, 0, enhanced.size)
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -401,6 +429,38 @@ class MainActivity : AppCompatActivity() {
         effectManager?.setVirtualizer(0)
         effectManager?.setLoudness(500)
         effectManager?.setReverb(0)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 200 && resultCode == RESULT_OK && data != null) {
+            val uri = data.data ?: return
+            try {
+                mediaPlayer?.release()
+                mediaPlayer = android.media.MediaPlayer().apply {
+                    setDataSource(this@MainActivity, uri)
+                    prepare()
+                    // Attach AudioEffect to this media session
+                    audioSessionId?.let { sessionId ->
+                        musicEffectManager = AudioEffectManager(sessionId)
+                        musicEffectManager?.applyPreset(currentPreset)
+                        findViewById<SeekBar>(R.id.bassBoostSeek)?.progress?.let { musicEffectManager?.setBassBoost(it * 10) }
+                        findViewById<SeekBar>(R.id.virtualizerSeek)?.progress?.let { musicEffectManager?.setVirtualizer(it * 10) }
+                        findViewById<SeekBar>(R.id.loudnessSeek)?.progress?.let { musicEffectManager?.setLoudness(it * 10) }
+                        for (i in 0 until 10) {
+                            val seekId = resources.getIdentifier("eqBand$i", "id", packageName)
+                            if (seekId != 0) {
+                                findViewById<SeekBar>(seekId)?.progress?.let { musicEffectManager?.setBandLevel(i, it - 15) }
+                            }
+                        }
+                    }
+                    start()
+                }
+                findViewById<TextView>(R.id.statusText)?.text = "تشغيل الموسيقى مع المعادلة"
+            } catch (e: Exception) {
+                findViewById<TextView>(R.id.statusText)?.text = "خطأ: ${e.message}"
+            }
+        }
     }
 
     private fun appendLog(msg: String) {
