@@ -1,5 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Nothing-inspired color palette from MissingCore/Music -->
+    <color name="neutral_0">#000000</color>
+    <color name="neutral_7">#121212</color>
+    <color name="neutral_10">#1C1C1C</color>
+    <color name="neutral_13">#212121</color>
+    <color name="neutral_15">#292929</color>
+    <color name="neutral_20">#323232</color>
+    <color name="neutral_23">#3B3B3B</color>
+    <color name="neutral_30">#484848</color>
+    <color name="neutral_40">#606060</color>
+    <color name="neutral_70">#ADADAD</color>
+    <color name="neutral_80">#C8C8C8</color>
+    <color name="neutral_83">#D1D1D1</color>
+    <color name="neutral_85">#D9D9D9</color>
+    <color name="neutral_90">#E3E3E3</color>
+    <color name="neutral_92">#EBEBEB</color>
+    <color name="neutral_95">#F2F2F2</color>
+    <color name="neutral_98">#FAFAFA</color>
+    <color name="neutral_100">#FFFFFF</color>
+
+    <color name="red_35">#AF0E28</color>
+    <color name="red_37">#B80F2A</color>
+    <color name="red_40">#C8102E</color>
+
+    <color name="n_red_40">#AE141B</color>
+    <color name="n_red_45">#C5171F</color>
+    <color name="n_red_50">#D71921</color>
+
+    <color name="yellow_45">#E5B300</color>
+    <color name="yellow_47">#F0BB00</color>
+    <color name="yellow_50">#FFC700</color>
+
+    <color name="accent_red">#C8102E</color>
+    <color name="accent_yellow">#FFC700</color>
+    <color name="accent_blue">#4142BE</color>
+    <color name="accent_green">#1DB159</color>
 </resources>

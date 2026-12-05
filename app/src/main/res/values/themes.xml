@@ -1,7 +1,14 @@
 <resources>
     <style name="Theme.UniversalANC" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <item name="colorPrimary">@color/purple_500</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimary">@color/accent_red</item>
+        <item name="colorPrimaryVariant">@color/red_37</item>
+        <item name="colorOnPrimary">@color/neutral_100</item>
+        <item name="colorSecondary">@color/accent_yellow</item>
+        <item name="colorSecondaryVariant">@color/yellow_47</item>
+        <item name="colorOnSecondary">@color/neutral_0</item>
+        <item name="android:colorBackground">@color/neutral_7</item>
+        <item name="colorSurface">@color/neutral_10</item>
+        <item name="colorOnSurface">@color/neutral_95</item>
+        <item name="colorError">@color/n_red_45</item>
     </style>
 </resources>
