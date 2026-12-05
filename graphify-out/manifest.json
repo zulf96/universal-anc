@@ -1,0 +1,295 @@
+{
+  ".github/workflows/build-apk.yml": {
+    "mtime": 1796475469.2196274,
+    "seen": 1796486978.613965,
+    "ast_hash": "e708f1268c9343026ad45d8bc8d7b68a",
+    "semantic_hash": "e708f1268c9343026ad45d8bc8d7b68a"
+  },
+  "app/build.gradle": {
+    "mtime": 1796474464.1367867,
+    "seen": 1796486978.6140041,
+    "ast_hash": "5ad21a2a4b4c2d3d5a27702f61b42109",
+    "semantic_hash": "5ad21a2a4b4c2d3d5a27702f61b42109"
+  },
+  "app/src/main/assets/headphone_profiles/airpods_pro.json": {
+    "mtime": 1796474228.9258852,
+    "seen": 1796486978.614025,
+    "ast_hash": "882437c52d6effc06a6974ce6e190d8c",
+    "semantic_hash": "882437c52d6effc06a6974ce6e190d8c",
+    "ast_empty": true
+  },
+  "app/src/main/assets/headphone_profiles/airpods_pro2.json": {
+    "mtime": 1796474228.9298851,
+    "seen": 1796486978.614027,
+    "ast_hash": "44a7aa5386de2e7db53b669e38abd58c",
+    "semantic_hash": "44a7aa5386de2e7db53b669e38abd58c",
+    "ast_empty": true
+  },
+  "app/src/main/assets/headphone_profiles/akg_k371.json": {
+    "mtime": 1796474228.9408853,
+    "seen": 1796486978.6140285,
+    "ast_hash": "8f769458e510f6b21d8a483a646d543a",
+    "semantic_hash": "8f769458e510f6b21d8a483a646d543a",
+    "ast_empty": true
+  },
+  "app/src/main/assets/headphone_profiles/bose_qc35ii.json": {
+    "mtime": 1796474228.936885,
+    "seen": 1796486978.6140296,
+    "ast_hash": "6fbb5f3a03dc6d11eb38c5aaa2a18d08",
+    "semantic_hash": "6fbb5f3a03dc6d11eb38c5aaa2a18d08",
+    "ast_empty": true
+  },
+  "app/src/main/assets/headphone_profiles/bose_qc45.json": {
+    "mtime": 1796474228.9328852,
+    "seen": 1796486978.6140308,
+    "ast_hash": "7dcf6fbd468d334142aad6fee9169de4",
+    "semantic_hash": "7dcf6fbd468d334142aad6fee9169de4",
+    "ast_empty": true
+  },
+  "app/src/main/assets/headphone_profiles/moondrop_aria.json": {
+    "mtime": 1796474228.9448853,
+    "seen": 1796486978.614032,
+    "ast_hash": "b918255f55ba1ebbcf8b26f0cfc42f1b",
+    "semantic_hash": "b918255f55ba1ebbcf8b26f0cfc42f1b",
+    "ast_empty": true
+  },
+  "app/src/main/assets/headphone_profiles/profiles_index.json": {
+    "mtime": 1796474197.2557638,
+    "seen": 1796486978.6140332,
+    "ast_hash": "6446097ac7f4450c8bdadfb6732dc5c7",
+    "semantic_hash": "6446097ac7f4450c8bdadfb6732dc5c7",
+    "ast_empty": true
+  },
+  "app/src/main/assets/headphone_profiles/sennheiser_hd650.json": {
+    "mtime": 1796474203.1927865,
+    "seen": 1796486978.6140342,
+    "ast_hash": "c66e9f9088b0d3f56fbeb59e58d4aff0",
+    "semantic_hash": "c66e9f9088b0d3f56fbeb59e58d4aff0",
+    "ast_empty": true
+  },
+  "app/src/main/assets/headphone_profiles/sennheiser_hd800.json": {
+    "mtime": 1796474228.9488852,
+    "seen": 1796486978.6140354,
+    "ast_hash": "fc0fcdca6ba3fda94b18961609b3f0dc",
+    "semantic_hash": "fc0fcdca6ba3fda94b18961609b3f0dc",
+    "ast_empty": true
+  },
+  "app/src/main/assets/headphone_profiles/sony_wh1000xm4.json": {
+    "mtime": 1796474228.918885,
+    "seen": 1796486978.614037,
+    "ast_hash": "8c49f18e809a8fc4015e2201f549aeb2",
+    "semantic_hash": "8c49f18e809a8fc4015e2201f549aeb2",
+    "ast_empty": true
+  },
+  "app/src/main/assets/headphone_profiles/sony_wh1000xm5.json": {
+    "mtime": 1796474228.9228852,
+    "seen": 1796486978.614038,
+    "ast_hash": "ae70b7030a9c41f610dacea499f4afde",
+    "semantic_hash": "ae70b7030a9c41f610dacea499f4afde",
+    "ast_empty": true
+  },
+  "app/src/main/cpp/native-lib.cpp": {
+    "mtime": 1796479924.390208,
+    "seen": 1796486978.6140392,
+    "ast_hash": "9520f41fc191728ffadd7cd9a0bd3307",
+    "semantic_hash": "9520f41fc191728ffadd7cd9a0bd3307"
+  },
+  "app/src/main/cpp/rnnoise/_kiss_fft_guts.h": {
+    "mtime": 1796479909.762621,
+    "seen": 1796486978.6140618,
+    "ast_hash": "8199dccebcafce155d3b0bd1053d5d14",
+    "semantic_hash": "8199dccebcafce155d3b0bd1053d5d14"
+  },
+  "app/src/main/cpp/rnnoise/arch.h": {
+    "mtime": 1796479909.7634478,
+    "seen": 1796486978.614084,
+    "ast_hash": "5311d4323d05888ce5a14d9705e04401",
+    "semantic_hash": "5311d4323d05888ce5a14d9705e04401"
+  },
+  "app/src/main/cpp/rnnoise/celt_lpc.c": {
+    "mtime": 1796479909.7641559,
+    "seen": 1796486978.6141045,
+    "ast_hash": "9cc62cc8ee3bd322aa50eae7b3f418b0",
+    "semantic_hash": "9cc62cc8ee3bd322aa50eae7b3f418b0"
+  },
+  "app/src/main/cpp/rnnoise/celt_lpc.h": {
+    "mtime": 1796479909.7648437,
+    "seen": 1796486978.614125,
+    "ast_hash": "ca55d0aa7b6e596ab7bf5e9ebbd74837",
+    "semantic_hash": "ca55d0aa7b6e596ab7bf5e9ebbd74837"
+  },
+  "app/src/main/cpp/rnnoise/common.h": {
+    "mtime": 1796479909.7655892,
+    "seen": 1796486978.6141453,
+    "ast_hash": "1b99d2da37128dc61dc7f2d214ee5d74",
+    "semantic_hash": "1b99d2da37128dc61dc7f2d214ee5d74"
+  },
+  "app/src/main/cpp/rnnoise/config.h": {
+    "mtime": 1796479909.7761567,
+    "seen": 1796486978.6141663,
+    "ast_hash": "0e0e5ec537fd14024d8b702ca730e21e",
+    "semantic_hash": "0e0e5ec537fd14024d8b702ca730e21e"
+  },
+  "app/src/main/cpp/rnnoise/denoise.c": {
+    "mtime": 1796479909.7664227,
+    "seen": 1796486978.614186,
+    "ast_hash": "1013a791e1bd32e2e9627ab6b8c9ab88",
+    "semantic_hash": "1013a791e1bd32e2e9627ab6b8c9ab88"
+  },
+  "app/src/main/cpp/rnnoise/kiss_fft.c": {
+    "mtime": 1796479909.7671444,
+    "seen": 1796486978.614207,
+    "ast_hash": "1c8d8697f0acd34ce7dc12cb98131526",
+    "semantic_hash": "1c8d8697f0acd34ce7dc12cb98131526"
+  },
+  "app/src/main/cpp/rnnoise/kiss_fft.h": {
+    "mtime": 1796479909.7679615,
+    "seen": 1796486978.6142278,
+    "ast_hash": "6cbfbdb6d508e722e9b2287f6d7dfbe6",
+    "semantic_hash": "6cbfbdb6d508e722e9b2287f6d7dfbe6"
+  },
+  "app/src/main/cpp/rnnoise/opus_types.h": {
+    "mtime": 1796479909.768828,
+    "seen": 1796486978.6142478,
+    "ast_hash": "8bc298e50bd77ba8436d183d533e1192",
+    "semantic_hash": "8bc298e50bd77ba8436d183d533e1192"
+  },
+  "app/src/main/cpp/rnnoise/pitch.c": {
+    "mtime": 1796479909.7697327,
+    "seen": 1796486978.6142678,
+    "ast_hash": "b8a97b0bdfab6fe1d9f90c6889e51d63",
+    "semantic_hash": "b8a97b0bdfab6fe1d9f90c6889e51d63"
+  },
+  "app/src/main/cpp/rnnoise/pitch.h": {
+    "mtime": 1796479909.7706397,
+    "seen": 1796486978.6142883,
+    "ast_hash": "ff2e3215299b6cf04ac47d2dc443b0c0",
+    "semantic_hash": "ff2e3215299b6cf04ac47d2dc443b0c0"
+  },
+  "app/src/main/cpp/rnnoise/rnn.c": {
+    "mtime": 1796479909.7715173,
+    "seen": 1796486978.614308,
+    "ast_hash": "d15db97342252c14b02d4a63a1e2c0b3",
+    "semantic_hash": "d15db97342252c14b02d4a63a1e2c0b3"
+  },
+  "app/src/main/cpp/rnnoise/rnn.h": {
+    "mtime": 1796479909.7723408,
+    "seen": 1796486978.614328,
+    "ast_hash": "1d4f4967138c28141d665332a4bb9534",
+    "semantic_hash": "1d4f4967138c28141d665332a4bb9534"
+  },
+  "app/src/main/cpp/rnnoise/rnn_data.c": {
+    "mtime": 1796479909.7732768,
+    "seen": 1796486978.6143477,
+    "ast_hash": "87c6e482611a53cb1f2e538859c7777c",
+    "semantic_hash": "87c6e482611a53cb1f2e538859c7777c"
+  },
+  "app/src/main/cpp/rnnoise/rnn_data.h": {
+    "mtime": 1796479909.7741854,
+    "seen": 1796486978.614368,
+    "ast_hash": "43fca143e35eae0ae756e7c46ce6e124",
+    "semantic_hash": "43fca143e35eae0ae756e7c46ce6e124"
+  },
+  "app/src/main/cpp/rnnoise/rnnoise.h": {
+    "mtime": 1796479909.7617078,
+    "seen": 1796486978.614389,
+    "ast_hash": "9508b3e278bd2319d1f073e886b98aa1",
+    "semantic_hash": "9508b3e278bd2319d1f073e886b98aa1"
+  },
+  "app/src/main/cpp/rnnoise/tansig_table.h": {
+    "mtime": 1796479909.7749977,
+    "seen": 1796486978.6144094,
+    "ast_hash": "1855ad6d4971c3bb58b4b6b504cfa1e4",
+    "semantic_hash": "1855ad6d4971c3bb58b4b6b504cfa1e4"
+  },
+  "app/src/main/java/com/universalanc/app/AncForegroundService.kt": {
+    "mtime": 1796470823.4247558,
+    "seen": 1796486978.6144292,
+    "ast_hash": "472d416ee003e2bf68e7f0186e993e15",
+    "semantic_hash": "472d416ee003e2bf68e7f0186e993e15"
+  },
+  "app/src/main/java/com/universalanc/app/AudioEffectManager.kt": {
+    "mtime": 1796480837.2424002,
+    "seen": 1796486978.6144536,
+    "ast_hash": "f2f3c04082f32343c5ac5c40e1439a10",
+    "semantic_hash": "f2f3c04082f32343c5ac5c40e1439a10"
+  },
+  "app/src/main/java/com/universalanc/app/DeepFilterNetProcessor.kt": {
+    "mtime": 1796475463.342605,
+    "seen": 1796486978.614477,
+    "ast_hash": "32ad618d42f29cd15ace889c1c336138",
+    "semantic_hash": "32ad618d42f29cd15ace889c1c336138"
+  },
+  "app/src/main/java/com/universalanc/app/HeadphoneProfileManager.kt": {
+    "mtime": 1796474208.789808,
+    "seen": 1796486978.6144998,
+    "ast_hash": "3ccc4799627513c08343ce0999bf48c8",
+    "semantic_hash": "3ccc4799627513c08343ce0999bf48c8"
+  },
+  "app/src/main/java/com/universalanc/app/HeadphoneReceiver.kt": {
+    "mtime": 1796470831.7737868,
+    "seen": 1796486978.6145227,
+    "ast_hash": "884216b19f9f8c1650f01afac18ae224",
+    "semantic_hash": "884216b19f9f8c1650f01afac18ae224"
+  },
+  "app/src/main/java/com/universalanc/app/MainActivity.kt": {
+    "mtime": 1796486239.587947,
+    "seen": 1796486978.6145456,
+    "ast_hash": "c544b70d79a7bddd048ad16c088ffb81",
+    "semantic_hash": "c544b70d79a7bddd048ad16c088ffb81"
+  },
+  "app/src/main/java/com/universalanc/app/ParametricEqualizer.kt": {
+    "mtime": 1796475035.8999782,
+    "seen": 1796486978.6145692,
+    "ast_hash": "68bdb1877f7d1fc8d105359f0c1031e3",
+    "semantic_hash": "68bdb1877f7d1fc8d105359f0c1031e3"
+  },
+  "app/src/main/java/com/universalanc/app/PresetManager.kt": {
+    "mtime": 1796470818.1387362,
+    "seen": 1796486978.614592,
+    "ast_hash": "baba838025ea6811f580a282b5cfe637",
+    "semantic_hash": "baba838025ea6811f580a282b5cfe637"
+  },
+  "app/src/main/java/com/universalanc/app/RNNoiseProcessor.kt": {
+    "mtime": 1796479929.5452259,
+    "seen": 1796486978.6146147,
+    "ast_hash": "572b47aebc2d7647c9908238117b7191",
+    "semantic_hash": "572b47aebc2d7647c9908238117b7191"
+  },
+  "app/src/main/java/com/universalanc/app/SourceSeparator.kt": {
+    "mtime": 1796476077.111934,
+    "seen": 1796486978.6146376,
+    "ast_hash": "ec5edcf3b0c36a2720994d8ef30a1e72",
+    "semantic_hash": "ec5edcf3b0c36a2720994d8ef30a1e72"
+  },
+  "app/src/main/java/com/universalanc/app/WebActivity.kt": {
+    "mtime": 1796476819.5837357,
+    "seen": 1796486978.6146603,
+    "ast_hash": "a3b4fe5bc8cdcdcb5a7757d5f089d0c1",
+    "semantic_hash": "a3b4fe5bc8cdcdcb5a7757d5f089d0c1"
+  },
+  "app/src/main/rust/Cargo.toml": {
+    "mtime": 1796475453.588568,
+    "seen": 1796486978.6146853,
+    "ast_hash": "7be8aabf62ae265900d4e1d0ed35cbc8",
+    "semantic_hash": "7be8aabf62ae265900d4e1d0ed35cbc8"
+  },
+  "app/src/main/rust/src/lib.rs": {
+    "mtime": 1796475458.2255857,
+    "seen": 1796486978.6147046,
+    "ast_hash": "7997fc50a5af12b1afdaf819995259a5",
+    "semantic_hash": "7997fc50a5af12b1afdaf819995259a5"
+  },
+  "build.gradle": {
+    "mtime": 1796470643.6660893,
+    "seen": 1796486978.6147246,
+    "ast_hash": "83c980a0e38d6b87d244310af57dc627",
+    "semantic_hash": "83c980a0e38d6b87d244310af57dc627"
+  },
+  "settings.gradle": {
+    "mtime": 1796470643.6660893,
+    "seen": 1796486978.6147382,
+    "ast_hash": "0fd583a2bf8d19fe44e67dd057c3cbdf",
+    "semantic_hash": "0fd583a2bf8d19fe44e67dd057c3cbdf"
+  }
+}

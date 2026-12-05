@@ -498,6 +498,12 @@ class MainActivity : AppCompatActivity() {
             musicEffectManager?.applyPreset(currentPreset)
         }
         toneTrack?.play()
+        val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+        val devices = am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)
+        devices.forEach { d ->
+            android.util.Log.i("UniversalANC", "AUDIO DEVICE: type=${d.type} name=${d.productName} addr=${d.address}")
+        }
+        android.util.Log.i("UniversalANC", "TONE started: rate=$SAMPLE_RATE buffer=${toneTrack?.bufferSizeInBytes} session=${toneTrack?.audioSessionId}")
         toneThread = Thread {
             val buf = ShortArray(480 * 2) // stereo
             try {
@@ -515,7 +521,10 @@ class MainActivity : AppCompatActivity() {
                     if (tonePhase < 5f * 480) {
                         android.util.Log.i("UniversalANC", "TONE samples[0..3]=${buf[0]},${buf[1]},${buf[2]},${buf[3]}")
                     }
-                    toneTrack?.write(buf, 0, buf.size)
+                    val written = toneTrack?.write(buf, 0, buf.size) ?: -1
+                    if (tonePhase < 5f * 480) {
+                        android.util.Log.i("UniversalANC", "TONE write=$written state=${toneTrack?.state} size=${buf.size}")
+                    }
                 }
             } catch (e: Exception) {
                 e.printStackTrace()

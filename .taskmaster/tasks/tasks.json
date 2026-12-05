@@ -1,0 +1,45 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "تشخيص عدم سماع تغيير في الصوت",
+        "description": "رغم أن ADB يؤكد توليد عينات صوتية صحيحة (TONE samples ±17119) وAudioTrack في حالة started، لا يسمع المستخدم أي تغيير. تحقق من: (1) مسار الصوت الفعلي A2DP مقابل speaker، (2) نجاح AudioTrack.write()، (3) توجيه STREAM_MUSIC للسماعة، (4) تأخير Bluetooth.",
+        "status": "in-progress",
+        "priority": "high",
+        "dependencies": [],
+        "details": "استخدم ADB: dumpsys audio, logcat. dislocation: src/main/java/com/universalanc/app/MainActivity.kt دالة startTestTone و processingThread.",
+        "testStrategy": "تشغيل نغمة الاختبار والتحقق عبر ADB من write() ومن مسار الإخراج."
+      },
+      {
+        "id": 2,
+        "title": "إصلاح توجيه الصوت للسماعة المتصلة",
+        "description": "تأكد من أن AudioTrack يوجه الصوت إلى A2DP/headset وليس إلى speaker الافتراضي.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "details": "قد يحتاج استخدام AudioAttributes مع USAGE_MEDIA + setPreferredDevice أو AudioManager.setBluetoothA2dpOn.",
+        "testStrategy": "التحقق عبر dumpsys audio أن active device هو السماعة."
+      },
+      {
+        "id": 3,
+        "title": "جعل تأثيرات EQ/Bass مسموعة على نغمة الاختبار",
+        "description": "تأكد من تطبيق Equalizer/BassBoost/Virtualizer فعلياً على نغمة الاختبار.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [
+          2
+        ],
+        "details": "AudioEffectManager.applyPreset يستخدم device band range. تأكد من ت RMB effects على toneTrack audioSessionId.",
+        "testStrategy": "تغيير preset إلى ROCK وقياس فرق الصوت."
+      }
+    ],
+    "metadata": {
+      "created": "2026-12-05T16:11:45.549Z",
+      "updated": "2026-12-05T16:11:45.549Z",
+      "description": "Tasks for master context"
+    }
+  }
+}
