@@ -490,16 +490,12 @@ class MainActivity : AppCompatActivity() {
             val buf = ShortArray(480)
             try {
                 while (isToneActive) {
-                    // Generate 440Hz sine wave
+                    // Generate 440Hz sine wave - pure, no DSP processing
                     for (i in buf.indices) {
-                        buf[i] = (12000f * kotlin.math.sin(2f * kotlin.math.PI.toFloat() * 440f * tonePhase / SAMPLE_RATE)).toInt().toShort()
+                        buf[i] = (20000f * kotlin.math.sin(2f * kotlin.math.PI.toFloat() * 440f * tonePhase / SAMPLE_RATE)).toInt().toShort()
                         tonePhase++
                     }
-                    // Apply all DSP effects
-                    val denoised = rnnoiseProcessor.process(buf, noiseReductionLevel)
-                    val eqApplied = parametricEq.processBuffer(denoised)
-                    val enhanced = applyEnhancements(eqApplied)
-                    toneTrack?.write(enhanced, 0, enhanced.size)
+                    toneTrack?.write(buf, 0, buf.size)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
