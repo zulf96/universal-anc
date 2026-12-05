@@ -25,7 +25,7 @@ class MusicPlayerActivity : AppCompatActivity() {
     private var handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var updateRunnable: Runnable? = null
 
-    data class Song(val title: String, val artist: String, val uri: Uri, val duration: Long)
+    data class Song(val title: String, val artist: String, val uri: Uri, val duration: Long, val dataPath: String)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,6 +87,7 @@ class MusicPlayerActivity : AppCompatActivity() {
         if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             songs = loadSongs()
             android.util.Log.i("MusicPlayer", "Loaded ${songs.size} songs")
+            android.util.Log.i("MusicPlayer", "songContainer child count before: ${songContainer.childCount}")
             songContainer.removeAllViews()
             songs.forEachIndexed { index, song ->
                 val tv = TextView(this).apply {
@@ -150,7 +151,8 @@ class MusicPlayerActivity : AppCompatActivity() {
             MediaStore.Audio.Media._ID,
             MediaStore.Audio.Media.TITLE,
             MediaStore.Audio.Media.ARTIST,
-            MediaStore.Audio.Media.DURATION
+            MediaStore.Audio.Media.DURATION,
+            MediaStore.Audio.Media.DATA
         )
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
         contentResolver.query(collection, projection, selection, null, "${MediaStore.Audio.Media.TITLE} ASC")?.use { cursor ->
@@ -158,13 +160,15 @@ class MusicPlayerActivity : AppCompatActivity() {
             val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
             val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
             val durCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+            val dataCol = cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idCol)
                 val title = cursor.getString(titleCol) ?: "Unknown"
                 val artist = cursor.getString(artistCol) ?: "Unknown Artist"
                 val duration = cursor.getLong(durCol)
+                val dataPath = if (dataCol >= 0) cursor.getString(dataCol) ?: "" else ""
                 val uri = ContentUris.withAppendedId(collection, id)
-                songs.add(Song(title, artist, uri, duration))
+                songs.add(Song(title, artist, uri, duration, dataPath))
             }
         }
         return songs
@@ -183,15 +187,28 @@ class MusicPlayerActivity : AppCompatActivity() {
             )
             // Try multiple approaches for reliable playback
             var success = false
-            try {
-                val fd = contentResolver.openFileDescriptor(song.uri, "r")
-                if (fd != null) {
-                    mp.setDataSource(fd.fileDescriptor)
-                    fd.close()
+            // Approach 1: file path
+            if (song.dataPath.isNotEmpty() && java.io.File(song.dataPath).exists()) {
+                try {
+                    mp.setDataSource(song.dataPath)
                     success = true
+                    android.util.Log.i("MusicPlayer", "Playing from file path: ${song.dataPath}")
+                } catch (e: Exception) {
+                    android.util.Log.w("MusicPlayer", "file path approach failed: ${e.message}")
                 }
-            } catch (e: Exception) {
-                android.util.Log.w("MusicPlayer", "fd approach failed: ${e.message}")
+            }
+            // Approach 2: file descriptor
+            if (!success) {
+                try {
+                    val fd = contentResolver.openFileDescriptor(song.uri, "r")
+                    if (fd != null) {
+                        mp.setDataSource(fd.fileDescriptor)
+                        fd.close()
+                        success = true
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.w("MusicPlayer", "fd approach failed: ${e.message}")
+                }
             }
             if (!success) {
                 try {
@@ -282,6 +299,7 @@ class MusicPlayerActivity : AppCompatActivity() {
                     }
                 }
                 songContainer?.addView(tv)
+                android.util.Log.i("MusicPlayer", "Added song ${index}: ${song.title}")
             }
         }
     }
