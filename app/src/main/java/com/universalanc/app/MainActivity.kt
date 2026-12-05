@@ -25,6 +25,7 @@ class MainActivity : AppCompatActivity() {
     private val headphoneManager by lazy { HeadphoneProfileManager(this) }
     private val rnnoiseProcessor by lazy { RNNoiseProcessor() }
     private val parametricEq by lazy { ParametricEqualizer(SAMPLE_RATE) }
+    private val sourceSeparator by lazy { SourceSeparator() }
 
     // DSP parameters
     private var noiseReductionLevel = 0.5f
