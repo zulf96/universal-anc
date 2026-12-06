@@ -11,7 +11,6 @@ import android.os.IBinder
 import android.provider.MediaStore
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
-import androidx.media3.common.MediaItem
 import java.util.*
 
 class MusicPlayerActivity : AppCompatActivity() {
@@ -22,13 +21,15 @@ class MusicPlayerActivity : AppCompatActivity() {
     private var currentIndex = 0
     private var isShuffle = false
     private var isRepeat = false
-    private var seekBar: SeekBar? = null
+    private var seekBar: com.google.android.material.slider.Slider? = null
     private var statusText: TextView? = null
     private var nowPlayingText: TextView? = null
     private var songContainer: LinearLayout? = null
     private var handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var updateRunnable: Runnable? = null
-    private var playBtn: Button? = null
+    private var playBtn: com.google.android.material.button.MaterialButton? = null
+    private var currentTime: TextView? = null
+    private var totalTime: TextView? = null
 
     data class Song(val title: String, val artist: String, val uri: Uri, val duration: Long)
 
@@ -58,69 +59,23 @@ class MusicPlayerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(24, 24, 24, 24)
-            setBackgroundColor(0xFF121212.toInt())
-        }
+        setContentView(R.layout.activity_music_player)
 
-        TextView(this).apply {
-            text = "مكتبة الموسيقى"
-            textSize = 24f
-            setTextColor(0xFFE3E3E3.toInt())
-            typeface = android.graphics.Typeface.MONOSPACE
-            gravity = android.view.Gravity.CENTER
-        }.also { layout.addView(it) }
+        val toolbar = findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
 
-        nowPlayingText = TextView(this).apply {
-            text = "لم يتم اختيار أغنية"
-            textSize = 14f
-            setTextColor(0xFFADADAD.toInt())
-            gravity = android.view.Gravity.CENTER
-        }
-        layout.addView(nowPlayingText)
+        nowPlayingText = findViewById(R.id.nowPlayingText)
+        seekBar = findViewById(R.id.seekBar)
+        currentTime = findViewById(R.id.currentTime)
+        totalTime = findViewById(R.id.totalTime)
+        val prevBtn = findViewById<com.google.android.material.button.MaterialButton>(R.id.prevBtn)
+        playBtn = findViewById(R.id.playBtn)
+        val nextBtn = findViewById<com.google.android.material.button.MaterialButton>(R.id.nextBtn)
+        val shuffleBtn = findViewById<com.google.android.material.button.MaterialButton>(R.id.shuffleBtn)
+        val repeatBtn = findViewById<com.google.android.material.button.MaterialButton>(R.id.repeatBtn)
+        statusText = findViewById(R.id.statusText)
+        songContainer = findViewById(R.id.songContainer)
 
-        seekBar = SeekBar(this).apply {
-            max = 1000
-            progressTintList = android.content.res.ColorStateList.valueOf(0xFFC8102E.toInt())
-            thumbTintList = android.content.res.ColorStateList.valueOf(0xFFC8102E.toInt())
-        }
-        layout.addView(seekBar)
-
-        val timeLayout = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val currentTime = TextView(this).apply { text = "0:00"; setTextColor(0xFFADADAD.toInt()); textSize = 12f }
-        val totalTime = TextView(this).apply { text = "0:00"; setTextColor(0xFFADADAD.toInt()); textSize = 12f; gravity = android.view.Gravity.END }
-        timeLayout.addView(currentTime, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        timeLayout.addView(totalTime, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        layout.addView(timeLayout)
-
-        val controls = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER
-        }
-        val prevBtn = Button(this).apply { text = "⏮"; setBackgroundColor(0xFF212121.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
-        playBtn = Button(this).apply { text = "▶"; setBackgroundColor(0xFFC8102E.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
-        val nextBtn = Button(this).apply { text = "⏭"; setBackgroundColor(0xFF212121.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
-        val shuffleBtn = Button(this).apply { text = "🔀"; setBackgroundColor(0xFF212121.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
-        val repeatBtn = Button(this).apply { text = "🔁"; setBackgroundColor(0xFF212121.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
-        controls.addView(prevBtn)
-        controls.addView(playBtn)
-        controls.addView(nextBtn)
-        controls.addView(shuffleBtn)
-        controls.addView(repeatBtn)
-        layout.addView(controls)
-
-        statusText = TextView(this).apply { text = "اختر أغنية للتشغيل"; textSize = 12f; setTextColor(0xFFADADAD.toInt()) }
-        layout.addView(statusText)
-
-        val scrollView = ScrollView(this)
-        songContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        scrollView.addView(songContainer)
-        layout.addView(scrollView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-
-        setContentView(layout)
-
-        // Start and bind service
         MusicPlaybackService.start(this)
         bindService(Intent(this, MusicPlaybackService::class.java), connection, Context.BIND_AUTO_CREATE)
 
@@ -155,20 +110,16 @@ class MusicPlayerActivity : AppCompatActivity() {
             repeatBtn.text = if (isRepeat) "🔁✓" else "🔁"
         }
 
-        seekBar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                if (fromUser) {
-                    val duration = service?.player?.duration ?: 0
-                    if (duration > 0) {
-                        service?.player?.seekTo(progress * duration / 1000)
-                    }
+        seekBar?.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) {
+                val duration = service?.player?.duration ?: 0
+                if (duration > 0) {
+                    service?.player?.seekTo((value / 1000f * duration).toLong())
                 }
             }
-            override fun onStartTrackingTouch(sb: SeekBar?) {}
-            override fun onStopTrackingTouch(sb: SeekBar?) {}
-        })
+        }
 
-        startProgressUpdate(currentTime, totalTime)
+        startProgressUpdate()
     }
 
     private fun loadSongsIntoUI() {
@@ -178,7 +129,6 @@ class MusicPlayerActivity : AppCompatActivity() {
             val tv = TextView(this).apply {
                 text = "${song.title} — ${song.artist}"
                 textSize = 14f
-                setTextColor(0xFFE3E3E3.toInt())
                 setPadding(16, 16, 16, 16)
                 setOnClickListener {
                     currentIndex = index
@@ -236,7 +186,7 @@ class MusicPlayerActivity : AppCompatActivity() {
         }
     }
 
-    private fun startProgressUpdate(currentTime: TextView, totalTime: TextView) {
+    private fun startProgressUpdate() {
         updateRunnable?.let { handler.removeCallbacks(it) }
         updateRunnable = object : Runnable {
             override fun run() {
@@ -244,9 +194,9 @@ class MusicPlayerActivity : AppCompatActivity() {
                     val pos = it.currentPosition
                     val dur = it.duration
                     if (dur > 0) {
-                        seekBar?.progress = (pos * 1000 / dur).toInt()
-                        currentTime.text = formatTime(pos.toInt())
-                        totalTime.text = formatTime(dur.toInt())
+                        seekBar?.value = (pos.toFloat() / dur * 1000f)
+                        currentTime?.text = formatTime(pos.toInt())
+                        totalTime?.text = formatTime(dur.toInt())
                     }
                 }
                 handler.postDelayed(this, 500)
