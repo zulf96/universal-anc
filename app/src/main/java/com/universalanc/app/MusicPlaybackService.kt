@@ -12,6 +12,7 @@ import android.os.Binder
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.media.app.NotificationCompat as MediaNotificationCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 
@@ -126,7 +127,7 @@ class MusicPlaybackService : Service() {
             .addAction(playPauseAction)
             .addAction(NotificationCompat.Action(android.R.drawable.ic_media_next, "التالي", servicePendingIntent(ACTION_NEXT)))
             .addAction(NotificationCompat.Action(android.R.drawable.ic_delete, "إيقاف", servicePendingIntent(ACTION_STOP)))
-            .setStyle(NotificationCompat.MediaStyle().setShowActionsInCompactView(0, 1, 2))
+            .setStyle(MediaNotificationCompat.MediaStyle().setShowActionsInCompactView(0, 1, 2))
             .build()
     }
 
