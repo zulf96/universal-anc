@@ -32,6 +32,10 @@
             android:name=".AncForegroundService"
             android:foregroundServiceType="mediaPlayback"
             android:exported="false" />
+        <service
+            android:name=".MusicPlaybackService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="false" />
         <receiver
             android:name=".HeadphoneReceiver"
             android:exported="true">

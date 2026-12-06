@@ -1,19 +1,23 @@
 package com.universalanc.app
 
-import android.content.ContentUris
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.IBinder
 import android.provider.MediaStore
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.media3.common.MediaItem
-import androidx.media3.exoplayer.ExoPlayer
 import java.util.*
 
 class MusicPlayerActivity : AppCompatActivity() {
 
-    private var player: ExoPlayer? = null
+    private var service: MusicPlaybackService? = null
+    private var bound = false
     private var songs: List<Song> = emptyList()
     private var currentIndex = 0
     private var isShuffle = false
@@ -24,8 +28,33 @@ class MusicPlayerActivity : AppCompatActivity() {
     private var songContainer: LinearLayout? = null
     private var handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var updateRunnable: Runnable? = null
+    private var playBtn: Button? = null
 
     data class Song(val title: String, val artist: String, val uri: Uri, val duration: Long)
+
+    private val connection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            val localBinder = binder as MusicPlaybackService.LocalBinder
+            service = localBinder.getService()
+            bound = true
+            service?.player?.let { p ->
+                p.addListener(object : androidx.media3.common.Player.Listener {
+                    override fun onPlaybackStateChanged(playbackState: Int) {
+                        when (playbackState) {
+                            androidx.media3.common.Player.STATE_READY -> statusText?.text = "جاهز للتشغيل"
+                            androidx.media3.common.Player.STATE_ENDED -> {
+                                if (isRepeat) service?.playCurrent() else service?.playNext()
+                            }
+                        }
+                    }
+                })
+            }
+        }
+        override fun onServiceDisconnected(name: ComponentName?) {
+            service = null
+            bound = false
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,7 +64,6 @@ class MusicPlayerActivity : AppCompatActivity() {
             setBackgroundColor(0xFF121212.toInt())
         }
 
-        // Title
         TextView(this).apply {
             text = "مكتبة الموسيقى"
             textSize = 24f
@@ -44,7 +72,6 @@ class MusicPlayerActivity : AppCompatActivity() {
             gravity = android.view.Gravity.CENTER
         }.also { layout.addView(it) }
 
-        // Now playing
         nowPlayingText = TextView(this).apply {
             text = "لم يتم اختيار أغنية"
             textSize = 14f
@@ -53,7 +80,6 @@ class MusicPlayerActivity : AppCompatActivity() {
         }
         layout.addView(nowPlayingText)
 
-        // Seek bar
         seekBar = SeekBar(this).apply {
             max = 1000
             progressTintList = android.content.res.ColorStateList.valueOf(0xFFC8102E.toInt())
@@ -61,7 +87,6 @@ class MusicPlayerActivity : AppCompatActivity() {
         }
         layout.addView(seekBar)
 
-        // Time labels
         val timeLayout = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val currentTime = TextView(this).apply { text = "0:00"; setTextColor(0xFFADADAD.toInt()); textSize = 12f }
         val totalTime = TextView(this).apply { text = "0:00"; setTextColor(0xFFADADAD.toInt()); textSize = 12f; gravity = android.view.Gravity.END }
@@ -69,13 +94,12 @@ class MusicPlayerActivity : AppCompatActivity() {
         timeLayout.addView(totalTime, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         layout.addView(timeLayout)
 
-        // Controls
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER
         }
         val prevBtn = Button(this).apply { text = "⏮"; setBackgroundColor(0xFF212121.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
-        val playBtn = Button(this).apply { text = "▶"; setBackgroundColor(0xFFC8102E.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
+        playBtn = Button(this).apply { text = "▶"; setBackgroundColor(0xFFC8102E.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
         val nextBtn = Button(this).apply { text = "⏭"; setBackgroundColor(0xFF212121.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
         val shuffleBtn = Button(this).apply { text = "🔀"; setBackgroundColor(0xFF212121.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
         val repeatBtn = Button(this).apply { text = "🔁"; setBackgroundColor(0xFF212121.toInt()); setTextColor(0xFFFFFFFF.toInt()) }
@@ -89,7 +113,6 @@ class MusicPlayerActivity : AppCompatActivity() {
         statusText = TextView(this).apply { text = "اختر أغنية للتشغيل"; textSize = 12f; setTextColor(0xFFADADAD.toInt()) }
         layout.addView(statusText)
 
-        // Song list
         val scrollView = ScrollView(this)
         songContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scrollView.addView(songContainer)
@@ -97,54 +120,36 @@ class MusicPlayerActivity : AppCompatActivity() {
 
         setContentView(layout)
 
-        // Request permission
+        // Start and bind service
+        MusicPlaybackService.start(this)
+        bindService(Intent(this, MusicPlaybackService::class.java), connection, Context.BIND_AUTO_CREATE)
+
         if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE), 100)
         }
-
-        // Load songs if permission granted
         if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             loadSongsIntoUI()
         }
 
-        // Player setup
-        player = ExoPlayer.Builder(this).build()
-
-        player?.addListener(object : androidx.media3.common.Player.Listener {
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                when (playbackState) {
-                    androidx.media3.common.Player.STATE_READY -> {
-                        statusText?.text = "جاهز للتشغيل"
-                    }
-                    androidx.media3.common.Player.STATE_ENDED -> {
-                        if (isRepeat) playSong(songs[currentIndex])
-                        else playNext()
-                    }
-                }
-            }
-        })
-
-        // Play button
-        playBtn.setOnClickListener {
-            player?.let {
-                if (it.isPlaying) {
-                    it.pause()
-                    playBtn.text = "▶"
+        playBtn?.setOnClickListener {
+            service?.let { s ->
+                val p = s.player
+                if (p?.isPlaying == true) {
+                    s.pause()
+                    playBtn?.text = "▶"
                 } else {
-                    it.play()
-                    playBtn.text = "⏸"
+                    s.play()
+                    playBtn?.text = "⏸"
                 }
             }
         }
-
-        prevBtn.setOnClickListener { playPrevious() }
-        nextBtn.setOnClickListener { playNext() }
+        prevBtn.setOnClickListener { service?.playPrevious(); currentIndex = service?.getCurrentIndex() ?: currentIndex; syncNowPlaying() }
+        nextBtn.setOnClickListener { service?.playNext(); currentIndex = service?.getCurrentIndex() ?: currentIndex; syncNowPlaying() }
 
         shuffleBtn.setOnClickListener {
             isShuffle = !isShuffle
             shuffleBtn.text = if (isShuffle) "🔀✓" else "🔀"
         }
-
         repeatBtn.setOnClickListener {
             isRepeat = !isRepeat
             repeatBtn.text = if (isRepeat) "🔁✓" else "🔁"
@@ -153,9 +158,9 @@ class MusicPlayerActivity : AppCompatActivity() {
         seekBar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser) {
-                    val duration = player?.duration ?: 0
+                    val duration = service?.player?.duration ?: 0
                     if (duration > 0) {
-                        player?.seekTo(progress * duration / 1000)
+                        service?.player?.seekTo(progress * duration / 1000)
                     }
                 }
             }
@@ -163,7 +168,6 @@ class MusicPlayerActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
-        // Start progress update
         startProgressUpdate(currentTime, totalTime)
     }
 
@@ -210,7 +214,7 @@ class MusicPlayerActivity : AppCompatActivity() {
                 val title = cursor.getString(titleCol) ?: "Unknown"
                 val artist = cursor.getString(artistCol) ?: "Unknown Artist"
                 val duration = cursor.getLong(durCol)
-                val uri = ContentUris.withAppendedId(collection, id)
+                val uri = android.content.ContentUris.withAppendedId(collection, id)
                 songs.add(Song(title, artist, uri, duration))
             }
         }
@@ -218,31 +222,25 @@ class MusicPlayerActivity : AppCompatActivity() {
     }
 
     private fun playSong(song: Song) {
-        val mediaItem = MediaItem.fromUri(song.uri)
-        player?.setMediaItem(mediaItem)
-        player?.prepare()
-        player?.play()
+        val uris = songs.map { it.uri }
+        service?.setPlaylist(uris, currentIndex)
         nowPlayingText?.text = "${song.title} — ${song.artist}"
         statusText?.text = "تشغيل: ${song.title}"
+        playBtn?.text = "⏸"
     }
 
-    private fun playNext() {
-        if (songs.isEmpty()) return
-        currentIndex = if (isShuffle) Random().nextInt(songs.size) else (currentIndex + 1) % songs.size
-        playSong(songs[currentIndex])
-    }
-
-    private fun playPrevious() {
-        if (songs.isEmpty()) return
-        currentIndex = if (currentIndex > 0) currentIndex - 1 else songs.size - 1
-        playSong(songs[currentIndex])
+    private fun syncNowPlaying() {
+        val idx = service?.getCurrentIndex() ?: return
+        if (idx in songs.indices) {
+            nowPlayingText?.text = "${songs[idx].title} — ${songs[idx].artist}"
+        }
     }
 
     private fun startProgressUpdate(currentTime: TextView, totalTime: TextView) {
         updateRunnable?.let { handler.removeCallbacks(it) }
         updateRunnable = object : Runnable {
             override fun run() {
-                player?.let {
+                service?.player?.let {
                     val pos = it.currentPosition
                     val dur = it.duration
                     if (dur > 0) {
@@ -274,7 +272,9 @@ class MusicPlayerActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         updateRunnable?.let { handler.removeCallbacks(it) }
-        player?.release()
-        player = null
+        if (bound) {
+            unbindService(connection)
+            bound = false
+        }
     }
 }
